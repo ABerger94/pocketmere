@@ -26,7 +26,15 @@ def _baseline_factory() -> PropertyPredictor:
     return BaselinePredictor()
 
 
+def _chemprop_factory() -> PropertyPredictor:
+    # Heavy import (torch/chemprop/lightning) deferred to first use.
+    from .chemprop_backend import ChempropPredictor
+
+    return ChempropPredictor()
+
+
 register("baseline", _baseline_factory)
+register("chemprop", _chemprop_factory)
 
 
 def available() -> list[str]:

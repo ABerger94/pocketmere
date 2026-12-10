@@ -13,7 +13,7 @@ authors = [{ name = "Alek (direction)" }, { name = "Claude (build)" }]
 
 # Pins verified on this machine before use — see docs/decisions/0003-dependency-pins.md
 dependencies = [
-    "rdkit==2026.9.3",
+    "rdkit==2026.9.2",
     "fastapi==0.166.0",
     "uvicorn[standard]==0.56.0",
     "pydantic==2.14.4",
@@ -24,8 +24,12 @@ dependencies = [
 dev = ["pytest==9.2.0"]
 # Baseline ADMET backend (torch-free) — RDKit fingerprints + scikit-learn (DR-0005/0006).
 ml = ["scikit-learn==1.10.0", "joblib>=1.3"]
-# Chemprop backend — adds PyTorch (CPU) on top of `ml` (DR-0006). Opt-in, heavier.
-chemprop = ["torch==2.15.0", "chemprop==2.3.1"]
+# Chemprop backend — adds PyTorch (CPU) + Chemprop on top of the `ml` deps
+# (DR-0006). Opt-in, heavier. Includes scikit-learn/joblib because the shared
+# evaluate + applicability code and the baseline fallback need them, and because
+# chemprop's own transitive `cuik_molmaker_pin==2026.9.2` hard-pins
+# `rdkit==2026.09.2` — which is why the base rdkit pin is 2026.9.2 (DR-0003).
+chemprop = ["scikit-learn==1.10.0", "joblib>=1.3", "torch==2.15.0", "chemprop==2.3.1"]
 
 [project.scripts]
 pocketmere = "pocketmere.cli:main"

@@ -66,7 +66,8 @@ def _train_admet(backend: str, endpoints: list[str] | None) -> int:
         from .ml.chemprop_backend import train_endpoint  # M2-4
         for e in eps:
             print(f"training chemprop/{e} ...", flush=True)
-            train_endpoint(e)
+            s = train_endpoint(e)
+            print(f"  done: n_train={s['n_train']} members={s['n_members']} task={s['task']}")
     else:
         print(f"unknown backend {backend!r}")
         return 2

@@ -70,3 +70,28 @@ at M2 build start — not guessed here.
   Windows cp313 (first M2 build step).
 - **B-2** — TDC data acquisition path (isolated env / older Python) chosen and
   executed; frozen CSVs + split hashes committed (DR-0007).
+
+## Addendum (2026-12-10, M2-4) — install verified; A-7 resolved with a correction
+
+The `chemprop` extra was installed into the cloud venv and smoke-tested
+(train + predict + evaluate on all four endpoints). Resolution of the two open
+items and one correction to the pre-flight note above:
+
+- **A-7 (`cuik_molmaker_pin`)** — installs from a wheel on Windows cp313
+  (`cuik_molmaker_pin==2026.9.2`, `chemprop==2.3.1` pure-python, `torch==2.15.0`
+  cp313 win_amd64 all confirmed via `pip download`). **Correction:** it is
+  **not** rdkit-neutral — it hard-pins `rdkit==2026.09.2`, forcing a downgrade
+  from M1's 2026.9.3. Base pin unified to 2026.9.2; see DR-0003 addendum.
+  Descriptor golden values unchanged (41 tests green on 2026.9.2).
+- **A-7 (`descriptastorus`)** — resolved to `descriptastorus==2.8.0`, pure-python
+  (`py3-none-any`); no compiler needed.
+- The `ml` extra shown above was split in the code phase into a torch-free
+  `ml = [scikit-learn, joblib]` (baseline only) and
+  `chemprop = [scikit-learn, joblib, torch==2.15.0, chemprop==2.3.1]`, so the
+  baseline backend and the M1 core never pull torch (design doc §4 RAM rule).
+- Exact transitive pins for the Chemprop stack are frozen at
+  `backend/requirements-ml.lock.txt` from the verified cloud install. CPU torch
+  was installed from the dedicated CPU wheel index
+  (`--index-url https://download.pytorch.org/whl/cpu`) to avoid ~5 GB of unused
+  CUDA libraries; on the ASUS, PyPI's default Windows torch wheel is already the
+  CPU build, so no index override is needed there.

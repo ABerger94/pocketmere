@@ -72,3 +72,28 @@ confirmed.
 These pins are frozen for M1. Bumping any of them reopens this record and
 re-runs the golden descriptor tests (values must not drift) plus the
 Windows-wheel check.
+
+## Addendum (2026-12-10, M2-4) — base rdkit pin moved 2026.9.3 → 2026.9.2
+
+M2-4 installed the `chemprop` extra and found that Chemprop's transitive
+dependency `cuik_molmaker_pin==2026.9.2` **hard-pins `rdkit==2026.09.2`** (exact).
+This contradicts DR-0006's pre-flight note that Chemprop leaves rdkit unpinned;
+the reality is that installing Chemprop downgrades rdkit to 2026.9.2. (The
+`cuik_molmaker_pin` half of open item **A-7** is hereby resolved — with a
+finding, not the predicted free coexistence.)
+
+To avoid a dependency conflict between the base pin and the `chemprop` extra,
+the **base pin is unified to `rdkit==2026.9.2`** so every install path — lean,
+`ml`, and `chemprop` — resolves to one rdkit.
+
+**Descriptor values are unchanged across the patch.** The full suite (41 tests),
+including the M1 golden descriptor values for aspirin and caffeine, passes on
+rdkit 2026.9.2 exactly as on 2026.9.3. The M1 exit gate was witnessed on the
+ASUS with 2026.9.3; the reference *values* it checked do not move, only the
+patch label. Runtime provenance records the actual rdkit version used
+(`chem.RDKIT_VERSION`) on every molecule, so stored records remain self-describing
+regardless of which patch is installed.
+
+Windows cp313 `win_amd64` wheel for `rdkit==2026.9.2` confirmed present
+(`pip download --no-deps --only-binary=:all: --platform win_amd64 --abi cp313`),
+so the ASUS install still needs no compiler.

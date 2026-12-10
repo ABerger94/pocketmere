@@ -66,6 +66,17 @@ export interface AdmetResult {
   note?: string;
 }
 
+export interface AdmetBackend {
+  name: string;
+  endpoints_ready: string[];
+}
+
+export interface AdmetBackendsInfo {
+  backends: AdmetBackend[];
+  all_endpoints: { key: string; label: string; task: string; unit: string }[];
+  note: string;
+}
+
 export interface Health {
   status: string;
   app_version: string;

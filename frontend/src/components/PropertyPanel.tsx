@@ -1,6 +1,24 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
-import type { AdmetPrediction, AdmetResult } from "../types";
+import type { AdmetBackend, AdmetPrediction, AdmetResult } from "../types";
+
+function backendLabel(name: string): string {
+  if (name === "chemprop") return "Chemprop (D-MPNN)";
+  if (name === "baseline") return "Baseline (RF)";
+  return name;
+}
+
+// "Chemprop first" (Alek's M2 ruling): prefer a trained Chemprop ensemble,
+// otherwise the backend with the most endpoints trained, otherwise baseline.
+function pickDefault(backends: AdmetBackend[]): string {
+  const cp = backends.find((b) => b.name === "chemprop");
+  if (cp && cp.endpoints_ready.length > 0) return "chemprop";
+  const ready = [...backends]
+    .filter((b) => b.endpoints_ready.length > 0)
+    .sort((a, b) => b.endpoints_ready.length - a.endpoints_ready.length);
+  if (ready.length > 0) return ready[0].name;
+  return "baseline";
+}
 
 function applicabilityBadge(a: string): { text: string; cls: string } {
   switch (a) {
@@ -50,27 +68,64 @@ export default function PropertyPanel({ moleculeId }: { moleculeId: number }) {
   const [result, setResult] = useState<AdmetResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [backends, setBackends] = useState<AdmetBackend[]>([]);
+  const [backend, setBackend] = useState<string | null>(null);
 
+  // Load the available backends once and choose the default (Chemprop first).
   useEffect(() => {
+    let cancelled = false;
+    api
+      .admetBackends()
+      .then((info) => {
+        if (cancelled) return;
+        setBackends(info.backends);
+        setBackend((cur) => cur ?? pickDefault(info.backends));
+      })
+      .catch(() => !cancelled && setBackend((cur) => cur ?? "baseline"));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Compute whenever the molecule or the chosen backend changes.
+  useEffect(() => {
+    if (!backend) return;
     let cancelled = false;
     setResult(null);
     setError(null);
     setBusy(true);
     api
-      .computeAdmet(moleculeId, "baseline")
+      .computeAdmet(moleculeId, backend)
       .then((r) => !cancelled && setResult(r))
       .catch((e) => !cancelled && setError(e instanceof Error ? e.message : "ADMET failed"))
       .finally(() => !cancelled && setBusy(false));
     return () => {
       cancelled = true;
     };
-  }, [moleculeId]);
+  }, [moleculeId, backend]);
 
   return (
     <div className="rounded-lg bg-white p-4 ring-1 ring-slate-200">
-      <div className="mb-1 flex items-baseline justify-between">
+      <div className="mb-1 flex items-baseline justify-between gap-2">
         <h3 className="text-sm font-semibold text-slate-900">Predicted ADMET</h3>
-        {result?.ready && <span className="text-xs text-slate-500">backend: {result.backend}</span>}
+        {backends.length > 1 && backend && (
+          <label className="flex items-center gap-1 text-xs text-slate-500">
+            <span>model</span>
+            <select
+              className="rounded border border-slate-300 bg-white px-1 py-0.5 text-xs text-slate-700"
+              value={backend}
+              onChange={(e) => setBackend(e.target.value)}
+              data-testid="admet-backend-select"
+            >
+              {backends.map((b) => (
+                <option key={b.name} value={b.name}>
+                  {backendLabel(b.name)}
+                  {b.endpoints_ready.length === 0 ? " — not trained" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <p className="mb-3 text-xs text-amber-700">
         Model estimates with stated uncertainty — not measured values, and not a claim that this
