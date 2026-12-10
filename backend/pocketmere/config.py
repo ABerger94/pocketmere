@@ -129,6 +129,17 @@ def models_dir() -> Path:
     return d
 
 
+def targets_cache_dir() -> Path:
+    """Runtime target-library cache (fetched structures/ligands), under data dir.
+
+    Not committed (regenerable from the sources). On the ASUS this is
+    ``E:\\pocketmere\\data\\targets``. DR-0008/DR-0009.
+    """
+    d = data_dir() / "targets"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def code_version() -> str:
     """Short git commit if available, else the package version.
 

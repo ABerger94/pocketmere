@@ -71,3 +71,26 @@ verified install at M3 step 0 (the DR-0006 pattern).
   (Alek approval). Without them the ChEMBL half imports but structures cannot be
   fetched; the offline-from-cache exit needs a one-time successful fetch.
 - UniProt / AlphaFold hosts requested later only if a chosen target needs them.
+
+## Addendum (2026-12-10, M3 step 0) — pre-flight verified; B-4 resolved
+
+All step-0 checks pass in the cloud venv:
+
+- `files.rcsb.org` + `data.rcsb.org` allowlisted (Alek approved). **B-4 resolved.**
+- `gemmi==0.7.5` installed; `targets` extra added to pyproject;
+  `backend/requirements-targets.lock.txt` frozen; Windows cp313 wheel confirmed.
+- **Target identified:** human steroid 5α-reductase 2 = **ChEMBL `CHEMBL1856`**
+  ("3-oxo-5-alpha-steroid 4-dehydrogenase 2", Homo sapiens, UniProt **P31213**).
+  UniProt accession comes straight from the ChEMBL target record, so **no UniProt
+  host is needed** for M3.
+- **Structure:** PDB **`7BW1`** fetched (mmCIF, 444 KB, HTTP 200), X-ray 2.8 Å,
+  "…Steroid 5-alpha-reductase 2 in complex with Finasteride". Metadata via
+  `data.rcsb.org` entry API OK.
+- **Co-crystal occupant honesty note:** 7BW1's bound ligand is **`NDX`**, the
+  **covalent NADP–dihydrofinasteride adduct** (finasteride's real mechanism in
+  5AR2 — it forms a covalent bond to NADPH), ~75 atoms. gemmi reads its
+  coordinates; an auto-box from the whole adduct is therefore large
+  (~21×13×16 Å, centered ≈ (−29.6, 15.1, 37.1)). This is chemically correct, not
+  a bug; the pocket can be refined by manual residue selection (DR-0008 `pockets`)
+  or, for M4 redocking of a non-covalent finasteride, by boxing the steroid
+  portion. Recorded so no one mistakes the large box for an error.
