@@ -251,3 +251,24 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
   failure taxonomy). New blockers **B-5** (obtain Vina binary + host allowlist,
   resolves at M4 step 0) and **B-6** (Meeko LGPL, informational); assumptions
   **A-8**/**A-9**.
+
+## 2026-12-10 — M4-0 pre-flight done (B-5 resolved)
+
+- **Vina engine obtained + pinned.** No host allowlist needed — GitHub release
+  assets pass the general proxy. Fetched and hashed both platform binaries of
+  **AutoDock Vina 1.2.5**; ran the Linux one in the cloud (`vina --version` →
+  *AutoDock Vina v1.2.5*). Windows `.exe` hash-verified (PE32+); its execution is
+  the ASUS witness. Pins recorded in `backend/pocketmere/docking/engine_manifest.json`
+  (linux `fa0126a2…`, win `b5a23b22…`). **B-5 resolved.**
+- **Meeko 0.8.0** installs clean (pure-python wheel), does **not** disturb
+  `rdkit==2026.9.2`, and exposes the prep APIs we need (MoleculePreparation,
+  PDBQTWriterLegacy, PDBQTMolecule, RDKitMolCreate, `mk_prepare_receptor`).
+  `docking` extra added; `backend/requirements-docking.lock.txt` frozen.
+- **Confirmed Q1–Q3 defaults** (Alek: "Proceed"): Astex-style non-covalent
+  benchmark anchored on a clean AR co-crystal; exhaustiveness 8 + 5-min/ligand
+  cap + cancel; Vina-only backend behind the `DockingEngine` interface (DiffDock
+  deferred).
+- **Test-isolation fix (found via M4-0):** the API `client` fixture isolated the
+  DB but not `POCKETMERE_HOME`, so `test_target_api` read the developer's real
+  `~/.pocketmere` cache and only passed when it was empty. Fixture now isolates
+  the home too; `65 passed` hermetically.

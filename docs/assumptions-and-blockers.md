@@ -98,14 +98,18 @@ numbers."* Append-only; each item keeps its id for cross-reference.
 
 ## Open blockers
 
-### B-5 — AutoDock Vina binary must be obtained (not pip) + host allowlist  ⏳ OPEN
+### B-5 — AutoDock Vina binary must be obtained (not pip)  ✅ RESOLVED (M4-0)
 - The `vina` Python binding cannot install on the ASUS (Windows) or the cloud
   (cp313) — no matching wheel exists (DR-0010, verified). The docking engine is
-  the **official Vina executable** run as a subprocess. To prove the pipeline in
-  the cloud, the Linux binary must be fetched from its official release host,
-  which may need an allowlist entry (Alek approves, as with RCSB/pytorch). On the
-  ASUS, Alek places the Windows `vina_*.exe` on E:. **Resolves at M4 step 0** by
-  fetching + hashing the binary and running `vina --version`.
+  the **official Vina 1.2.5 executable** run as a subprocess. **M4-0
+  (2026-12-10):** the GitHub release host needed **no allowlist** — assets pass
+  through the general HTTPS proxy. Fetched + hashed both platform binaries and
+  ran the Linux one:
+  - `vina_1.2.5_linux_x86_64` sha256 `fa0126a2…60cb` — `vina --version` →
+    *AutoDock Vina v1.2.5* in the cloud.
+  - `vina_1.2.5_win.exe` sha256 `b5a23b22…b38f` — PE32+ x86-64, hash verified in
+    the cloud; **execution is the ASUS witness** (Alek).
+  Pins recorded in `backend/pocketmere/docking/engine_manifest.json`.
 
 ### B-6 — Meeko is LGPL-2.1 (distribution flag, not a blocker for personal use)  ⏳ OPEN (informational)
 - Meeko (prep) is **LGPL-2.1** (verified). Fine under the design doc's

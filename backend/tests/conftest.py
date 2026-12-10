@@ -15,7 +15,10 @@ def tmp_db(tmp_path):
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
-    # Point the app's store at an isolated temp DB before the lifespan opens it.
+    # Isolate BOTH the DB and the project home before the app lifespan opens.
+    # POCKETMERE_HOME also isolates the on-disk target cache (targets_cache_dir),
+    # so these tests never read or write the developer's real ~/.pocketmere.
+    monkeypatch.setenv("POCKETMERE_HOME", str(tmp_path))
     monkeypatch.setenv("POCKETMERE_DB", str(tmp_path / "api.db"))
     from fastapi.testclient import TestClient
 
