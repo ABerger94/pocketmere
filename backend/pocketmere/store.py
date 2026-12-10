@@ -257,6 +257,28 @@ def list_molecules(conn: sqlite3.Connection, limit: int = 200) -> list[dict[str,
     return [_molecule_row_to_dict(r) for r in rows]
 
 
+def predictions_for_molecule(
+    conn: sqlite3.Connection, molecule_id: int, run_kind: str | None = None
+) -> list[dict[str, Any]]:
+    """Stored predictions for a molecule, optionally filtered by run kind."""
+    q = (
+        "SELECT p.* FROM predictions p JOIN runs r ON p.run_id = r.id "
+        "WHERE p.molecule_id = ?"
+    )
+    params: list[Any] = [molecule_id]
+    if run_kind:
+        q += " AND r.kind = ?"
+        params.append(run_kind)
+    q += " ORDER BY p.id"
+    rows = conn.execute(q, params).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["evidence_refs"] = json.loads(d.pop("evidence_refs_json") or "[]")
+        out.append(d)
+    return out
+
+
 def provenance_for(conn: sqlite3.Connection, entity_type: str, entity_id: int) -> list[dict[str, Any]]:
     rows = conn.execute(
         "SELECT * FROM provenance_records WHERE entity_type = ? AND entity_id = ? ORDER BY id",

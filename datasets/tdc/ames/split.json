@@ -1,0 +1,23 @@
+{
+  "endpoint": "ames",
+  "tdc_name": "AMES",
+  "task": "classification",
+  "unit": "probability(mutagenic)",
+  "source": "Therapeutics Data Commons (TDC) ADMET Benchmark Group",
+  "official_test_split": true,
+  "train_valid_split": {
+    "method": "random",
+    "valid_fraction": 0.1,
+    "seed": 1
+  },
+  "rows": {
+    "train": 5239,
+    "valid": 582,
+    "test": 1457
+  },
+  "sha256": {
+    "train": "9d37d0c7dd03649caad72484a553e8f176390ed5fb217e02686186131c34c6f3",
+    "valid": "c3e35314981f90e1bfd557bbe9ab056eff58530837d9fc82eeffda31390509e6",
+    "test": "56df663b628b00861ed245d060c9191d400358814b8edbdec58d07dc3408d7ee"
+  }
+}

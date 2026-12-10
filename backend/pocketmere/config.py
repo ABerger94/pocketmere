@@ -98,6 +98,28 @@ def require_free_space(needed_bytes: int, path: Path | None = None) -> DiskStatu
     return status
 
 
+def datasets_dir() -> Path:
+    """Repo-level frozen reference data (``datasets/``), committed and versioned.
+
+    Resolved relative to this package so an editable install from the repo finds
+    it: ``<repo>/datasets``. Override with ``POCKETMERE_DATASETS``.
+    """
+    override = os.environ.get("POCKETMERE_DATASETS")
+    if override:
+        return Path(override).expanduser()
+    return Path(__file__).resolve().parents[2] / "datasets"
+
+
+def models_dir() -> Path:
+    """Runtime model store (trained checkpoints), under the project data dir.
+
+    Not committed (regenerable). On the ASUS this is ``E:\\pocketmere\\data\\models``.
+    """
+    d = data_dir() / "models"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def code_version() -> str:
     """Short git commit if available, else the package version.
 

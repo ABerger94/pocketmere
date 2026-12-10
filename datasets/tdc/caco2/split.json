@@ -1,0 +1,23 @@
+{
+  "endpoint": "caco2",
+  "tdc_name": "Caco2_Wang",
+  "task": "regression",
+  "unit": "log(10^-6 cm/s)",
+  "source": "Therapeutics Data Commons (TDC) ADMET Benchmark Group",
+  "official_test_split": true,
+  "train_valid_split": {
+    "method": "random",
+    "valid_fraction": 0.1,
+    "seed": 1
+  },
+  "rows": {
+    "train": 656,
+    "valid": 72,
+    "test": 182
+  },
+  "sha256": {
+    "train": "c3642343b8eb73c828ca3f7c7fa726f9861149bcc2dcecd8cab2678c818f2056",
+    "valid": "09317f3aa87d90ceae43ad0451295eaee6dfa609927e30cf417f38d96f0ff7d2",
+    "test": "2f77620702a7f78407d7694fa837f6ef0d3929b784b3222b625612120be1aeb7"
+  }
+}

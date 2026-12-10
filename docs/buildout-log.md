@@ -87,3 +87,74 @@ container**, not the ASUS (DR-0001). Python 3.13.18, Node 22.23.5, 60 GB free,
 **M1 status: functionally complete and verified in the cloud (28 pytest green,
 build green, 2D+3D screenshots). One open item: B-1 (ASUS install witness) —
 handed off to Alek. Nothing pushed; no PR; nothing merged.**
+
+---
+
+## 2026-12-10 — M1 merged; M2 kickoff (docs-first)
+
+**M1 closed.** Alek ran the ASUS handoff, confirmed M1 works on the laptop, and
+merged PR #1 to `main` (merge commit `b876441`). **B-1 resolved** — the full M1
+exit gate is met. Local `main` + campaign branch restarted from the merged base.
+
+**M2 pre-flight (§4 verify-before-build).** Measured in the cloud venv:
+- torch 2.15.0 — cp313 win_amd64 wheel (126.7 MB; PyPI Windows torch = CPU build).
+- chemprop 2.3.1 — pure-python; `Requires-Python <3.15,>=3.11`; **rdkit/numpy
+  UNPINNED** → compatible with M1's RDKit 2026.9.3 / numpy 2.5.5. `torch>=2.1`.
+- scikit-learn 1.10.0 — cp313 win_amd64 wheel.
+- **PyTDC 1.1.15 — INCOMPATIBLE:** pins `rdkit<2024.3.1` + `numpy<2.0.0` (would
+  break the ASUS-witnessed M1 install) and drags cellxgene-census / tiledbsoma /
+  transformers. An isolated probe install failed (sklearn source-compile on 3.13).
+  Decision (DR-0006): **no PyTDC dependency**; TDC data is fetched once in an
+  isolated env and vendored as frozen, hashed CSVs.
+
+**Commit (M2 docs-first).** M2 plan + DR-0005 (pluggable predictor interface,
+Chemprop-first + DeepChem + sklearn baseline), DR-0006 (ML pins + PyTDC
+quarantine), DR-0007 (frozen TDC splits, ensemble uncertainty, disk/CPU budgets).
+Ledger updated: B-1 resolved, B-2 (TDC acquisition) + A-6/A-7 added. *No M2 code.*
+
+_Next: Alek signs off the M2 plan + confirms the 3 open questions (disk ceiling,
+ensemble N, baseline-only fallback), then M2 build starts with the step-0 CPU
+smoke test._
+
+## 2026-12-10 — M2-1 / M2-2
+
+**M2-1 (committed `56e2a88`).** Froze the 4 TDC ADMET datasets via an isolated
+Python 3.11 env (`tools/acquire_tdc.py`, PyTDC 0.4.1) → `datasets/tdc/` (1.3 MB,
+hashed `split.json`, official test splits). Required allowing
+`dataverse.harvard.edu` on the Cloud1 environment (Alek approved). A-7 + B-2 resolved.
+
+**M2-2 (this commit) — predictor interface + torch-free baseline backend.**
+- `ml/base.py` (PropertyPredictor, Prediction, 4 EndpointSpecs, split_hash),
+  `ml/datasets.py` (frozen loader + hard test-split guard, §8),
+  `ml/features.py` (Morgan ECFP4/2048 via rdFingerprintGenerator),
+  `ml/baseline.py` (RF on fingerprints; tree-variance uncertainty; max-Tanimoto
+  applicability domain), `ml/evaluate.py` (metrics on frozen test),
+  `ml/registry.py` (lazy single-resident backend).
+- CLI: `pocketmere train-admet`, `pocketmere eval-admet`. Extras split:
+  `ml` = sklearn+joblib (torch-free baseline), `chemprop` = torch+chemprop (M2-4).
+- **Baseline metrics on frozen held-out TDC test splits (honest):**
+  solubility MAE 1.378 / RMSE 1.753 / R² 0.416;
+  caco2 MAE 0.422 / RMSE 0.524 / R² 0.418;
+  herg ROC-AUC 0.778 / PR-AUC 0.882; ames ROC-AUC 0.838 / PR-AUC 0.885.
+- Trained all 4 on this CPU in ~1 min (the ASUS i7-4700HQ will be slower).
+- pytest: **38 passed** (28 M1 + 10 ML). Every prediction carries
+  model+version+training-split+uncertainty+applicability.
+
+_Next: M2-3 (persist ADMET + API + UI property panel), then M2-4 (Chemprop + report)._
+
+## 2026-12-10 — M2-3 (persist ADMET + API + UI property panel)
+
+- store: `predictions_for_molecule` (join predictions↔runs).
+- service: `compute_admet` (lazy ML import; adds an `admet` run + labelled
+  prediction rows; returns rich items). `Prediction.to_rich()` adds label/task/
+  applicability for the API.
+- API: `GET /api/admet/backends`, `POST/GET /api/molecules/{id}/admet`.
+- UI: `PropertyPanel` — per-endpoint value ± uncertainty, model, training-split
+  hash, applicability badge (out-of-domain greyed), "model estimates not measured"
+  note; wired below the descriptor panel. Mobile-first.
+- pytest: **41 passed** (+3 ADMET API). Frontend `tsc`+`vite build` green.
+- Evidence: `docs/evidence/m2-aspirin-desktop.png`, `m2-caffeine-mobile.png`
+  (ADMET panel live: aspirin Ames 0.07 in-domain, hERG 0.69 near-domain flagged).
+
+_Next: M2-4 — Chemprop backend behind the interface + baseline-vs-Chemprop
+validation report (frozen splits); ASUS CPU timing is Alek's witness._
