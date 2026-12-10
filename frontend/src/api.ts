@@ -1,4 +1,4 @@
-import type { Health, Molecule } from "./types";
+import type { AdmetResult, Health, Molecule } from "./types";
 
 async function jsonOrThrow(res: Response) {
   if (!res.ok) {
@@ -30,6 +30,9 @@ export const api = {
   listMolecules: (): Promise<Molecule[]> => fetch("/api/molecules").then(jsonOrThrow),
 
   svgUrl: (id: number) => `/api/molecules/${id}/svg`,
+
+  computeAdmet: (id: number, backend = "baseline"): Promise<AdmetResult> =>
+    fetch(`/api/molecules/${id}/admet?backend=${backend}`, { method: "POST" }).then(jsonOrThrow),
 
   mol3d: (id: number): Promise<string> =>
     fetch(`/api/molecules/${id}/mol3d`).then((r) => {

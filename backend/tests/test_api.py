@@ -72,3 +72,38 @@ def test_list_after_imports(client):
 
 def test_404_for_missing(client):
     assert client.get("/api/molecules/99999").status_code == 404
+
+
+def test_admet_backends_listed(client):
+    r = client.get("/api/admet/backends")
+    assert r.status_code == 200
+    body = r.json()
+    names = {b["name"] for b in body["backends"]}
+    assert "baseline" in names
+    assert {e["key"] for e in body["all_endpoints"]} == {"solubility", "caco2", "herg", "ames"}
+    assert "model estimates" in body["note"]
+
+
+def test_admet_compute_contract(client):
+    mol = client.post("/api/molecules", json={"kind": "name", "value": "aspirin"}).json()
+    r = client.post(f"/api/molecules/{mol['id']}/admet?backend=baseline")
+    assert r.status_code == 200
+    body = r.json()
+    assert "ready" in body
+    if body["ready"]:
+        assert body["predictions"], "ready backend should return predictions"
+        for p in body["predictions"]:
+            # every ADMET number labelled with model, training split, uncertainty, applicability
+            assert p["model_name"] and p["model_version"] and p["training_data"]
+            assert p["uncertainty_kind"] and p["applicability"] in {
+                "in_domain", "near_domain", "out_of_domain"
+            }
+        # stored and retrievable
+        got = client.get(f"/api/molecules/{mol['id']}/admet").json()
+        assert len(got["predictions"]) == len(body["predictions"])
+    else:
+        assert "train-admet" in body["note"]
+
+
+def test_admet_missing_molecule(client):
+    assert client.post("/api/molecules/99999/admet").status_code == 404

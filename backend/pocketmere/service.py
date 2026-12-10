@@ -61,3 +61,35 @@ def import_molecule(conn: sqlite3.Connection, kind: str, value: str, name: str |
     assert row is not None
     row["created"] = created
     return row
+
+
+def compute_admet(conn: sqlite3.Connection, molecule_id: int, backend: str = "baseline") -> dict[str, Any]:
+    """Compute + persist ADMET predictions for a stored molecule. Returns rich items.
+
+    Lazy: imports the ML registry only when called, so the base app needs no ML deps.
+    """
+    from .ml import registry
+    from .ml.base import ENDPOINTS
+
+    mol = store.get_molecule(conn, molecule_id)
+    if mol is None:
+        raise KeyError(molecule_id)
+
+    predictor = registry.get_predictor(backend)
+    ready = predictor.endpoints()
+    if not ready:
+        return {"backend": backend, "ready": False, "predictions": [],
+                "note": "No trained models for this backend. Run `pocketmere train-admet`."}
+
+    run_id = store.add_run(
+        conn, kind="admet",
+        params={"backend": backend, "canonical_smiles": mol["canonical_smiles"]},
+        molecule_id=molecule_id, rdkit_version="",
+    )
+    rich = []
+    for endpoint in ENDPOINTS:
+        if endpoint in ready:
+            pred = predictor.predict(mol["canonical_smiles"], endpoint)
+            store.add_prediction(conn, run_id, molecule_id, pred.to_item())
+            rich.append(pred.to_rich())
+    return {"backend": backend, "ready": True, "predictions": rich}

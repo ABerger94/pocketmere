@@ -141,3 +141,20 @@ hashed `split.json`, official test splits). Required allowing
   model+version+training-split+uncertainty+applicability.
 
 _Next: M2-3 (persist ADMET + API + UI property panel), then M2-4 (Chemprop + report)._
+
+## 2026-12-10 — M2-3 (persist ADMET + API + UI property panel)
+
+- store: `predictions_for_molecule` (join predictions↔runs).
+- service: `compute_admet` (lazy ML import; adds an `admet` run + labelled
+  prediction rows; returns rich items). `Prediction.to_rich()` adds label/task/
+  applicability for the API.
+- API: `GET /api/admet/backends`, `POST/GET /api/molecules/{id}/admet`.
+- UI: `PropertyPanel` — per-endpoint value ± uncertainty, model, training-split
+  hash, applicability badge (out-of-domain greyed), "model estimates not measured"
+  note; wired below the descriptor panel. Mobile-first.
+- pytest: **41 passed** (+3 ADMET API). Frontend `tsc`+`vite build` green.
+- Evidence: `docs/evidence/m2-aspirin-desktop.png`, `m2-caffeine-mobile.png`
+  (ADMET panel live: aspirin Ames 0.07 in-domain, hERG 0.69 near-domain flagged).
+
+_Next: M2-4 — Chemprop backend behind the interface + baseline-vs-Chemprop
+validation report (frozen splits); ASUS CPU timing is Alek's witness._

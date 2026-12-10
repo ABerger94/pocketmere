@@ -3,6 +3,7 @@ import { api } from "./api";
 import type { Health, Molecule } from "./types";
 import MoleculeImport from "./components/MoleculeImport";
 import DescriptorPanel from "./components/DescriptorPanel";
+import PropertyPanel from "./components/PropertyPanel";
 import Structure2D from "./components/Structure2D";
 import MolstarViewer from "./components/MolstarViewer";
 import Disclaimer from "./components/Disclaimer";
@@ -115,6 +116,7 @@ export default function App() {
               </div>
 
               <DescriptorPanel molecule={current} />
+              <PropertyPanel moleculeId={current.id} />
             </>
           ) : (
             <div className="rounded-lg border-2 border-dashed border-slate-200 p-10 text-center text-slate-400">

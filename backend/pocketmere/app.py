@@ -109,6 +109,42 @@ def molecule_svg(molecule_id: int) -> Response:
     return Response(content=svg, media_type="image/svg+xml")
 
 
+@app.get("/api/admet/backends")
+def admet_backends() -> dict:
+    from .ml import registry
+    from .ml.base import ENDPOINTS
+    out = []
+    for name in registry.available():
+        try:
+            ready = registry.get_predictor(name).endpoints()
+        except Exception:
+            ready = []
+        out.append({"name": name, "endpoints_ready": ready})
+    return {
+        "backends": out,
+        "all_endpoints": [{"key": k, "label": v.label, "task": v.task, "unit": v.unit}
+                          for k, v in ENDPOINTS.items()],
+        "note": "Predicted ADMET values are model estimates with stated uncertainty, not measured facts.",
+    }
+
+
+@app.post("/api/molecules/{molecule_id}/admet")
+def compute_admet(molecule_id: int, backend: str = "baseline") -> dict:
+    from .service import compute_admet as _compute
+    try:
+        return _compute(_conn(), molecule_id, backend)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Molecule not found.")
+
+
+@app.get("/api/molecules/{molecule_id}/admet")
+def get_admet(molecule_id: int) -> dict:
+    if store.get_molecule(_conn(), molecule_id) is None:
+        raise HTTPException(status_code=404, detail="Molecule not found.")
+    preds = store.predictions_for_molecule(_conn(), molecule_id, run_kind="admet")
+    return {"predictions": preds}
+
+
 @app.get("/api/molecules/{molecule_id}/mol3d")
 def molecule_mol3d(molecule_id: int) -> Response:
     row = store.get_molecule(_conn(), molecule_id)

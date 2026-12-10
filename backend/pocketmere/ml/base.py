@@ -50,6 +50,25 @@ class Prediction:
     applicability: str       # "in_domain" | "near_domain" | "out_of_domain"
     applicability_score: float  # max Tanimoto to training set [0,1]
 
+    def to_rich(self) -> dict[str, Any]:
+        """Full labelled record for the API/UI, including applicability + endpoint meta."""
+        spec = ENDPOINTS[self.endpoint]
+        return {
+            "endpoint": self.endpoint,
+            "label": spec.label,
+            "task": spec.task,
+            "higher_is_concerning": spec.higher_is_concerning,
+            "value": self.value,
+            "unit": self.unit,
+            "model_name": self.model_name,
+            "model_version": self.model_version,
+            "training_data": self.training_data,
+            "uncertainty": self.uncertainty,
+            "uncertainty_kind": self.uncertainty_kind,
+            "applicability": self.applicability,
+            "applicability_score": self.applicability_score,
+        }
+
     def to_item(self) -> dict[str, Any]:
         """Shape compatible with the M1 predictions table / DescriptorItem."""
         return {

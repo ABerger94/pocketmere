@@ -43,6 +43,29 @@ export interface Molecule {
   created: boolean;
 }
 
+export interface AdmetPrediction {
+  endpoint: string;
+  label: string;
+  task: string;
+  higher_is_concerning: boolean;
+  value: number;
+  unit: string;
+  model_name: string;
+  model_version: string;
+  training_data: string;
+  uncertainty: number | null;
+  uncertainty_kind: string;
+  applicability: string;
+  applicability_score: number;
+}
+
+export interface AdmetResult {
+  backend: string;
+  ready: boolean;
+  predictions: AdmetPrediction[];
+  note?: string;
+}
+
 export interface Health {
   status: string;
   app_version: string;
