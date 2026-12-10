@@ -94,3 +94,14 @@ def test_registry_predict_all(herg_home):
 def test_unknown_backend_raises():
     with pytest.raises(KeyError):
         registry.get_predictor("nope")
+
+
+def test_training_fails_loudly_when_disk_low(tmp_path, monkeypatch):
+    # §4 / DR-0007: refuse to train with < 3 GB free, rather than fill the disk.
+    from pocketmere import config
+
+    monkeypatch.setenv("POCKETMERE_HOME", str(tmp_path))
+    tiny = config.DiskStatus(path=str(tmp_path), total_bytes=10 * 1024**3, free_bytes=1 * 1024**3)
+    monkeypatch.setattr(config, "disk_status", lambda path=None: tiny)
+    with pytest.raises(config.InsufficientDiskSpace):
+        baseline.train_endpoint("herg")

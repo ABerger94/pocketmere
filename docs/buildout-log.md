@@ -158,3 +158,30 @@ _Next: M2-3 (persist ADMET + API + UI property panel), then M2-4 (Chemprop + rep
 
 _Next: M2-4 — Chemprop backend behind the interface + baseline-vs-Chemprop
 validation report (frozen splits); ASUS CPU timing is Alek's witness._
+
+## 2026-12-10 — M2-4 (Chemprop backend + validation report + M2 exit)
+
+- `ml/chemprop_backend.py`: Chemprop 2.3.1 D-MPNN, 5-member ensemble (N=5),
+  ensemble mean = value, ensemble std = uncertainty ("ensemble_std"); regression
+  targets standardized on train only, unscaled at output; Tanimoto applicability
+  domain identical to baseline; torch imported lazily (torch-free paths unaffected).
+- registry: "chemprop" registered; CLI `train-admet --backend chemprop` wired.
+- Frontend: PropertyPanel backend selector (Chemprop first, baseline fallback) +
+  `admetBackends()` API/types. tsc + vite build green.
+- Disk guard wired: `config.require_training_space()` (3 GB, Alek's ruling) now
+  called at the start of both backends' `train_endpoint` (fail-loud, §4/DR-0007),
+  with a test.
+- Deps (honest correction): chemprop → cuik_molmaker_pin==2026.9.2 hard-pins
+  rdkit==2026.09.2; base pin unified to 2026.9.2 (41 M1/ML tests unchanged, incl.
+  golden descriptors). `backend/requirements-ml.lock.txt` frozen. DR-0003/0006 +
+  A-6 corrected. ASUS cp313 wheels confirmed (rdkit 2026.9.2, torch 2.15.0, chemprop).
+- **Validation (frozen held-out TDC test, both backends, no tuning on test):**
+  solubility R² 0.42→**0.78**; caco2 R² 0.42→**0.19**; hERG ROC-AUC 0.78→**0.70**;
+  ames ROC-AUC 0.84→**0.85**. Chemprop wins on the two large sets, loses on the
+  two small — reported as measured. Both backends ship; choice is per-endpoint.
+  Full table: `docs/milestones/M2-validation-report.md`.
+- pytest: **46 passed** (Chemprop test auto-skips without torch). Cloud CPU train
+  times recorded (hERG ~2m, Caco-2 ~8m, Ames ~11m, solubility ~18m).
+- Pushed to branch; **PR #2** opened against `main` (Alek's explicit word). Not
+  merged. Open: **B-3** — ASUS install + Chemprop CPU timing (Alek witness;
+  baseline-only fallback accepted). M2 exit report: `docs/milestones/M2-exit-report.md`.

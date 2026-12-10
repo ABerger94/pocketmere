@@ -69,17 +69,36 @@ numbers."* Append-only; each item keeps its id for cross-reference.
   any download, fail loudly" rule is satisfied without WMI. Not exercised in M1
   (no downloads); wired and unit-tested for M2.
 
-### A-6 — Chemprop is stack-compatible (unlike PyTDC)
-- Chemprop 2.3.1 leaves `rdkit` and `numpy` **unpinned** and supports Python
-  <3.15,>=3.11, so it coexists with the M1 pins. torch 2.15.0 (CPU) and
-  scikit-learn 1.10.0 both have cp313 Windows wheels. (DR-0006.)
+### A-6 — Chemprop is stack-compatible (unlike PyTDC)  ⚠ CORRECTED (M2-4)
+- Original claim: "Chemprop 2.3.1 leaves `rdkit`/`numpy` unpinned, coexists with
+  the M1 pins." **This was wrong.** At install, Chemprop pulls
+  `cuik_molmaker_pin==2026.9.2`, which **hard-pins `rdkit==2026.09.2`** — forcing
+  a downgrade from M1's 2026.9.3. Resolution: base rdkit pin unified to 2026.9.2;
+  descriptor golden values unchanged (41 tests green). `numpy` does stay at
+  2.5.5. torch 2.15.0 (CPU) and scikit-learn 1.10.0 cp313 Windows wheels confirmed.
+  See DR-0003 + DR-0006 addenda. Chemprop remains viable on the ASUS.
 
 ### A-7 — Two Chemprop sub-deps on Windows  ✅ RESOLVED
 - `descriptastorus 2.8.0` (pure-python `py3-none-any`) and `cuik_molmaker_pin
   2026.9.2` (`py313 win_amd64` wheel) both install on Windows cp313 with no
   compiler. Chemprop is viable on the ASUS.
 
+## Open blockers
+
+- **B-3** (opened 2026-12-10, M2) — ASUS install of the `chemprop` extra and the
+  real CPU training time for the 5-member D-MPNN ensembles on the i7-4700HQ
+  (no GPU). The cloud proved the pipeline (validation report); only Alek can
+  witness ASUS install + timing. **Baseline-only is an accepted fallback**
+  (Alek's ruling): the torch-free baseline delivers a fully-labelled M2 alone,
+  and Chemprop models can be trained later on the future desktop and dropped into
+  `<home>/data/models/chemprop/`. Runbook: `docs/asus-handoff.md` (M2 section).
+
 ## Resolved
 
 - **B-1** (2026-12-10) — M1 install + fresh-shell run witnessed by Alek on the
   ASUS; PR #1 merged. M1 exit gate fully met.
+- **B-2** (2026-12-10) — TDC ADMET data acquired in an isolated env and vendored
+  as frozen, hashed CSVs (`datasets/tdc/`); app has no PyTDC dependency (DR-0006).
+- **A-7** (2026-12-10) — `descriptastorus 2.8.0` + `cuik_molmaker_pin 2026.9.2`
+  both install from Windows cp313 wheels (no compiler). See the A-6 correction
+  above for the rdkit-pin consequence.

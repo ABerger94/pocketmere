@@ -94,3 +94,42 @@ If all three hold, **B-1 is closed** and the M1 exit gate is met on the ASUS.
   `Set-ExecutionPolicy -Scope Process RemoteSigned` for that shell, or use
   `.\.venv\Scripts\activate.bat` from cmd.
 - **Nothing here pushes or merges.** This is local witnessing only (design §10).
+
+## M2 — ADMET property panel (witness B-3)
+
+M2 adds predicted ADMET endpoints. The **baseline** backend is torch-free and
+installs with the rest; the **Chemprop** backend is opt-in (adds CPU PyTorch).
+
+### Step A — baseline (quick, torch-free)
+From `E:\pocketmere` with the venv active:
+```
+pip install -e ".[ml]"
+pocketmere train-admet --backend baseline      # trains all 4 endpoints (~1 min on cloud CPU)
+pocketmere eval-admet  --backend baseline       # prints frozen-test metrics
+pocketmere serve
+```
+Import aspirin; the **Predicted ADMET** panel shows four endpoints, each with a
+value ± uncertainty, the model name, the training-split hash, and an
+applicability badge. These are **model estimates, not measurements** (the panel
+says so).
+
+### Step B — Chemprop (opt-in; this is the real B-3 witness)
+```
+pip install -e ".[chemprop]"                    # PyPI torch wheel on Windows is already CPU — no index override
+pocketmere train-admet --backend chemprop       # 5-member D-MPNN per endpoint — SLOW on the i7-4700HQ
+pocketmere eval-admet  --backend chemprop
+```
+**Expect this to be slow.** On the cloud CPU the four ensembles took roughly
+2 / 8 / 11 / 18 minutes (hERG / Caco-2 / Ames / solubility); the 2013 ASUS will
+be slower. If it is impractical, **stop — baseline-only M2 is an accepted
+outcome** (your ruling); tell me the wall time you saw and we train Chemprop on
+the future desktop instead. The disk guard refuses to train if < 3 GB is free
+on `E:` (fail-loud, §4).
+
+With Chemprop models present, the panel's **model selector** defaults to
+Chemprop and falls back to baseline. Per the validation report
+(`docs/milestones/M2-validation-report.md`), Chemprop is better on solubility
+and Ames, the baseline is better on Caco-2 and hERG — so both ship.
+
+If Step A renders a labelled ADMET panel and (optionally) Step B trains or you
+report it's too slow, **B-3 is closed** and the M2 exit gate is met on the ASUS.
