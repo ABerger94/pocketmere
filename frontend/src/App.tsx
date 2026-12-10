@@ -7,8 +7,12 @@ import PropertyPanel from "./components/PropertyPanel";
 import Structure2D from "./components/Structure2D";
 import MolstarViewer from "./components/MolstarViewer";
 import Disclaimer from "./components/Disclaimer";
+import TargetPanel from "./components/TargetPanel";
+
+type Tab = "molecules" | "targets";
 
 export default function App() {
+  const [tab, setTab] = useState<Tab>("molecules");
   const [health, setHealth] = useState<Health | null>(null);
   const [seeds, setSeeds] = useState<string[]>([]);
   const [current, setCurrent] = useState<Molecule | null>(null);
@@ -61,8 +65,26 @@ export default function App() {
             RDKit {health.rdkit_version} · {health.code_version} · {health.disk_free_gb} GB free
           </p>
         )}
+        <nav className="mt-4 flex gap-1 border-b border-slate-200">
+          {(["molecules", "targets"] as Tab[]).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`-mb-px border-b-2 px-3 py-1.5 text-sm font-medium capitalize ${
+                tab === t
+                  ? "border-pocket text-pocket"
+                  : "border-transparent text-slate-500 hover:text-slate-700"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </nav>
       </header>
 
+      {tab === "targets" ? (
+        <TargetPanel />
+      ) : (
       <div className="grid grid-cols-1 gap-6 md:grid-cols-[22rem_1fr]">
         <aside className="space-y-4">
           <MoleculeImport onImport={handleImport} busy={busy} error={error} seeds={seeds} />
@@ -126,6 +148,7 @@ export default function App() {
           )}
         </main>
       </div>
+      )}
 
       {health?.disclaimer && <Disclaimer text={health.disclaimer} />}
     </div>

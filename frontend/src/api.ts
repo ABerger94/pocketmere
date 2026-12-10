@@ -1,4 +1,4 @@
-import type { AdmetBackendsInfo, AdmetResult, Health, Molecule } from "./types";
+import type { AdmetBackendsInfo, AdmetResult, Health, Molecule, Target, TargetBundle } from "./types";
 
 async function jsonOrThrow(res: Response) {
   if (!res.ok) {
@@ -42,4 +42,25 @@ export const api = {
       if (!r.ok) throw new Error(`3D fetch failed: ${r.status}`);
       return r.text();
     }),
+
+  listTargets: (): Promise<{ targets: Target[] }> =>
+    fetch("/api/targets").then(jsonOrThrow),
+
+  importTarget: (body: {
+    chembl_target_id?: string;
+    query?: string;
+    pdb_id?: string;
+    max_ligands?: number;
+  }): Promise<Record<string, unknown>> =>
+    fetch("/api/targets/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(jsonOrThrow),
+
+  getTarget: (id: number): Promise<TargetBundle> =>
+    fetch(`/api/targets/${id}`).then(jsonOrThrow),
+
+  targetStructureUrl: (targetId: number, structureId: number) =>
+    `/api/targets/${targetId}/structure/${structureId}`,
 };
