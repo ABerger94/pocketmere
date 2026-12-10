@@ -230,3 +230,24 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
 - **Commits (local, unpushed):** `64910c7` M3-1, `ac42715` M3-2, `d474983`
   M3-3/M3-4 backend, `818ac7b` M3-4 frontend. **Not pushed** — held for Alek's
   explicit word. ASUS witness steps added to `asus-handoff.md` → M3.
+
+## 2026-12-10 — M4 (Docking) opened, docs-first
+
+- **M4 (Docking) plan + decision records written; no code yet** (awaiting Alek's
+  sign-off of the plan + 3 open questions).
+- **Pre-flight (verified live):** the `vina` PyPI binding has **no Windows and no
+  cp313 wheel in any version** — unusable on the ASUS and in the cloud. Engine
+  decision: **AutoDock Vina executable via subprocess** (Apache-2.0), pinned by
+  release + sha256. Prep: **Meeko 0.8.0** (pure-python, installs everywhere) +
+  RDKit; **no Open Babel** (GPL-2). Meeko is **LGPL-2.1** — recorded distribution
+  flag (fine for personal use).
+- **Honest benchmark note:** 5α-reductase 2 / finasteride (7BW1, `NDX`) is
+  **covalent**, unusable as an RMSD redocking benchmark — excluded on the record.
+  The redocking set is non-covalent drug-like complexes (Astex-Diverse-style),
+  anchored with a clean androgen-receptor co-crystal to keep the first-target
+  thread; frozen in the validation report before results (§8).
+- Docs: `docs/milestones/M4-plan.md`; `DR-0010` (engine/prep/interface/licenses);
+  `DR-0011` (data model v2→v3, reproducibility, redocking methodology +
+  failure taxonomy). New blockers **B-5** (obtain Vina binary + host allowlist,
+  resolves at M4 step 0) and **B-6** (Meeko LGPL, informational); assumptions
+  **A-8**/**A-9**.

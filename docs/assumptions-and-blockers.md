@@ -83,9 +83,35 @@ numbers."* Append-only; each item keeps its id for cross-reference.
   2026.9.2` (`py313 win_amd64` wheel) both install on Windows cp313 with no
   compiler. Chemprop is viable on the ASUS.
 
+### A-8 — Docking receptor/ligand prep defaults (M4)
+- Meeko defaults for PDBQT prep; ligand 3D via RDKit ETKDG; **protonation at
+  pH 7.4** (assumed, flagged). Cofactors/metals handled explicitly or the run is
+  flagged (band-reporting). The redocking benchmark measures whether these
+  defaults actually reproduce known poses, so the assumption is tested, not
+  trusted. See DR-0010/DR-0011.
+
+### A-9 — Docking engine = Vina **executable**, not the pip binding (M4)
+- Forced, not chosen: the `vina` PyPI package has **no Windows and no cp313
+  wheel in any version** (verified 2026-12-10). The Vina standalone executable
+  is invoked as a subprocess instead (Apache-2.0), pinned by release + sha256.
+  See DR-0010 and B-5.
+
 ## Open blockers
 
-- _(none)_
+### B-5 — AutoDock Vina binary must be obtained (not pip) + host allowlist  ⏳ OPEN
+- The `vina` Python binding cannot install on the ASUS (Windows) or the cloud
+  (cp313) — no matching wheel exists (DR-0010, verified). The docking engine is
+  the **official Vina executable** run as a subprocess. To prove the pipeline in
+  the cloud, the Linux binary must be fetched from its official release host,
+  which may need an allowlist entry (Alek approves, as with RCSB/pytorch). On the
+  ASUS, Alek places the Windows `vina_*.exe` on E:. **Resolves at M4 step 0** by
+  fetching + hashing the binary and running `vina --version`.
+
+### B-6 — Meeko is LGPL-2.1 (distribution flag, not a blocker for personal use)  ⏳ OPEN (informational)
+- Meeko (prep) is **LGPL-2.1** (verified). Fine under the design doc's
+  personal-use-only default (no distribution). Any **public release** reopens §7:
+  keep Meeko as a separate process or replace it — **Alek's decision at
+  distribution time**, recorded now so it is not a surprise. See DR-0010.
 
 ## Resolved
 
