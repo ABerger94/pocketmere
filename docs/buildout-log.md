@@ -78,4 +78,12 @@ container**, not the ASUS (DR-0001). Python 3.13.18, Node 22.23.5, 60 GB free,
   canvas (596×636) for both molecules.** Screenshots in `docs/evidence/`:
   `m1-aspirin-desktop.png`, `m1-caffeine-desktop.png`, `m1-aspirin-mobile.png`.
 
-_Next: exit-gate report + ASUS handoff runbook (close-out of M1 to Alek)._
+**Commit 4 — M1 close-out (docs).**
+- `docs/asus-handoff.md` — runbook for Alek to close B-1 on the ASUS.
+- `docs/milestones/M1-exit-report.md` — criterion-by-criterion exit status,
+  evidence index, honesty enforcement, and what M2 needs from Alek.
+- Updated assumptions/blockers (B-1 de-risk note) and this log.
+
+**M1 status: functionally complete and verified in the cloud (28 pytest green,
+build green, 2D+3D screenshots). One open item: B-1 (ASUS install witness) —
+handed off to Alek. Nothing pushed; no PR; nothing merged.**

@@ -10,10 +10,12 @@ numbers."* Append-only; each item keeps its id for cross-reference.
 - **Status:** OPEN — can only be closed by Alek on the ASUS.
 - **Why:** M1 is authored in a Linux cloud container; no `E:` drive, no Windows,
   no ASUS attached to this session (DR-0001).
-- **What is already de-risked here:** RDKit 2026.9.3 + numpy 2.5.5 +
-  pydantic_core 2.50.5 all have `cp313 win_amd64` wheels (DR-0003) → the install
-  is a download, not a compile. `pytest` green, `vite build` green, app
-  screenshotted running (cloud).
+- **What is already de-risked here (as of M1 close, 2026-12-10):** RDKit 2026.9.3
+  + numpy 2.5.5 + pydantic_core 2.50.5 all have `cp313 win_amd64` wheels
+  (DR-0003) → the install is a download, not a compile. 28 pytest green,
+  `tsc --noEmit` + `vite build` green, full app screenshotted running (cloud),
+  Mol* 3D confirmed rendering in headless Chromium. The only thing unproven is
+  the Windows/ASUS run itself.
 - **Close it by:** following `docs/asus-handoff.md` — create `E:\pocketmere\.venv`,
   `pip install -e .`, `pytest`, launch, load aspirin + caffeine, confirm 2D+3D.
   Alek is the witness (§10).
