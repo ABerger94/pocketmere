@@ -1,0 +1,89 @@
+# Pocketmere — Buildout Log
+
+Chronological record of what was built, in what order, with what evidence.
+Updated per logical step (design doc §10).
+
+---
+
+## 2026-12-10 — M1 kickoff
+
+**Environment established (measured).** Authoring in a Claude Code **Linux cloud
+container**, not the ASUS (DR-0001). Python 3.13.18, Node 22.23.5, 60 GB free,
+~15 GB RAM. Repo on branch `claude/fervent-darwin-gtzrs9`, remote
+`ABerger94/pocketmere` (no push without Alek's word).
+
+**§4 pre-build install verification (done before writing code).**
+- Created `./.venv`, installed RDKit + FastAPI stack.
+- `import rdkit` → **2026.09.3**. Descriptors, ETKDGv3 3D embed, and 2D SVG all
+  verified for aspirin + caffeine.
+- Confirmed `cp313 win_amd64` wheels exist for every compiled dep (rdkit, numpy,
+  pydantic_core) → ASUS install needs no compiler (DR-0003).
+
+**Commit 1 — docs-first (this commit).**
+- `docs/design-doc.md` — authoritative spec committed into the repo.
+- `docs/milestones/M1-plan.md` — concrete exit gate + work breakdown.
+- `docs/decisions/0001..0004` — authoring-vs-ASUS witness, FastAPI, dep pins,
+  SQLite store.
+- `docs/assumptions-and-blockers.md` — B-1 (ASUS witness) + A-1..A-5.
+- `docs/buildout-log.md` — this file.
+- *No application code in this commit* (docs-first rule, §10).
+
+**Commit 2 — backend (store + RDKit service + FastAPI).**
+- `pyproject.toml` — editable install (`pip install -e .`), `pocketmere` CLI,
+  pins from DR-0003, package under `backend/pocketmere`.
+- `config.py` — project-home/path resolution, `shutil.disk_usage` free-space
+  check (no WMI), `code_version()` (git short hash) for run reproducibility.
+- `provenance.py` — sha256 input/param hashing.
+- `disclaimers.py` — verbatim §2 non-claims + sentence-scoped language-rule checker.
+- `seeds.py` — offline name→SMILES seed table (A-2), static ChEMBL labels.
+- `chem.py` — RDKit parse (SMILES/name/molblock), labelled descriptor panel,
+  Lipinski/Veber flags, 2D SVG, ETKDGv3 3D MOL block (seeded).
+- `store.py` — SQLite schema (molecules/runs/predictions/provenance + meta),
+  InChIKey dedupe, provenance trail.
+- `service.py` — parse→descriptors→persist orchestration (HTTP-free).
+- `models.py` — pydantic schemas (labels structurally required).
+- `app.py` — FastAPI: health, disclaimer, seeds, molecules CRUD, /svg, /mol3d;
+  serves built frontend if present; binds localhost in `cli.py`.
+- `backend/requirements.lock.txt` — transitive lock (uvloop marked POSIX-only).
+
+**Evidence (cloud):**
+- `pocketmere doctor` → RESULT OK; aspirin MW 180.159 g/mol.
+- `pytest` → **28 passed** (golden descriptors for aspirin+caffeine, chem,
+  store/service dedupe + provenance, full API, language rule).
+
+**Two bugs found and fixed by the tests before commit:**
+1. Shared SQLite connection across FastAPI's threadpool → `check_same_thread=False`.
+2. Language checker split multi-word negation cues into tokens ("is"/"a"),
+   wrongly negating everything → rewrote as sentence-scoped negation.
+
+**Commit 3 — frontend (React/Tailwind/Vite/TS + Mol* + 2D panel).**
+- Vite 6 + React 18 + TypeScript (strict) + Tailwind 3.4, mobile-first.
+- Components: `MoleculeImport` (SMILES/name/MOL block + seed chips),
+  `Structure2D` (RDKit SVG via `/svg`), `MolstarViewer` (Mol* 5.13.1, loads the
+  `/mol3d` MOL block; degrades gracefully if WebGL is absent),
+  `DescriptorPanel` (every value shows model+version+unit; Lipinski/Veber as
+  individual checks), `Disclaimer` (verbatim §2 banner), `App` shell + library.
+- Dev proxies `/api` to uvicorn; prod is served by FastAPI from `frontend/dist`.
+- Pinned Mol* after checking the registry (my first guess, 4.19, didn't exist;
+  real latest is 5.13.1). Fixed the Vite-template TS6310 by dropping project
+  references for a single type-check-only tsconfig.
+
+**Evidence (cloud):**
+- `npm run build` → `tsc --noEmit` clean, `vite build` OK (1619 modules; Mol*
+  scss skin compiled via sass).
+- Served the built app from `pocketmere serve`; curl confirmed `/` (HTML),
+  `/api/health`, import aspirin (InChIKey BSYNRYMUTXBXSQ-UHFFFAOYSA-N) + caffeine,
+  `/svg`, `/mol3d`, and 422 on an unknown name.
+- Headless Chromium (Playwright) drove the UI: **Mol* rendered a real WebGL
+  canvas (596×636) for both molecules.** Screenshots in `docs/evidence/`:
+  `m1-aspirin-desktop.png`, `m1-caffeine-desktop.png`, `m1-aspirin-mobile.png`.
+
+**Commit 4 — M1 close-out (docs).**
+- `docs/asus-handoff.md` — runbook for Alek to close B-1 on the ASUS.
+- `docs/milestones/M1-exit-report.md` — criterion-by-criterion exit status,
+  evidence index, honesty enforcement, and what M2 needs from Alek.
+- Updated assumptions/blockers (B-1 de-risk note) and this log.
+
+**M1 status: functionally complete and verified in the cloud (28 pytest green,
+build green, 2D+3D screenshots). One open item: B-1 (ASUS install witness) —
+handed off to Alek. Nothing pushed; no PR; nothing merged.**
