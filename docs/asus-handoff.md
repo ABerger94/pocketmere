@@ -133,3 +133,43 @@ and Ames, the baseline is better on Caco-2 and hERG — so both ship.
 
 If Step A renders a labelled ADMET panel and (optionally) Step B trains or you
 report it's too slow, **B-3 is closed** and the M2 exit gate is met on the ASUS.
+
+---
+
+## M3 — Target library (witness)
+
+This closes M3 exit criterion 5 (install + **offline** run on the i7-4700HQ).
+The cloud already proved criteria 1–4 (see `docs/milestones/M3-exit-report.md`);
+your laptop is the witness that it installs and reloads offline on real hardware.
+
+```
+E:
+cd E:\pocketmere
+.venv\Scripts\activate
+git pull                                   # once Alek says push (branch claude/fervent-darwin-gtzrs9)
+pip install -e ".[targets]"                # adds gemmi==0.7.5 (cp313 win_amd64 wheel)
+pocketmere serve
+```
+
+In the UI, click the **Targets** tab:
+
+1. **Import** — the form is pre-filled with `CHEMBL1856` and PDB `7BW1`
+   (5α-reductase 2 + finasteride). Click **Import**. It fetches once from ChEMBL
+   + RCSB and caches to `E:\pocketmere\data\targets\CHEMBL1856\`. First import
+   needs the network; it may take a few seconds.
+2. **Look** — the detail view should show: the protein name + organism + UniProt
+   P31213; the **Mol\*** structure of 7BW1; the **known ligands** table
+   (co-crystal `NDX` first, then ChEMBL actives with their Ki/IC50 and units);
+   and the **binding pocket** box with `derived from cocrystal:NDX`.
+3. **Prove offline** — this is the real M3 test. **Turn off Wi-Fi / pull the
+   network.** Stop the server (Ctrl-C) and `pocketmere serve` again. Reload the
+   page, open the **Targets** tab, click the target. Everything — structure,
+   ligands, pocket — must render **from the local cache, with no network**.
+
+If the target imports, renders, and then **reloads with the network off**,
+**M3 criterion 5 is closed** and the M3 exit gate is met on the ASUS.
+
+> Disk guard (§4): import refuses if `E:` has < 3 GB free, and fails loudly
+> rather than writing a partial cache. Expected cache footprint for this target
+> is a few hundred KB (one mmCIF + a JSON record).
+

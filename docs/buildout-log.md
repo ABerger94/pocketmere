@@ -207,3 +207,26 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
     allowlisting (B-4, at M3 step 0); structure parser = `gemmi==0.7.5` (cp313
     win_amd64 wheel confirmed) in a new `targets` extra; httpx reused; fail-loud
     disk + provenance + nothing-invented policy.
+
+## 2026-12-10 — M3 (Target library) code complete; cloud-proven, ASUS-pending
+
+- **M3-1..M3-4 implemented.** Target library end-to-end: ChEMBL target + known
+  ligands, RCSB structure + co-crystal ligand, auto/manual pocket, API, and a
+  **Targets** tab in the UI (import form, target list, Mol* structure, ligands
+  table, pocket box). Every row provenance-stamped (source, source ID, timestamp,
+  sha256); imports land `unreviewed` (§5 governance).
+- **Exit gate proven in the cloud** (`docs/milestones/M3-exit-report.md`):
+  imported **CHEMBL1856** (5α-reductase 2, P31213) + **PDB 7BW1** (X-ray 2.8 Å,
+  finasteride adduct) — 26 ligands incl. co-crystal `NDX`, pocket box center
+  `[-29.547, 15.111, 37.139]` from `cocrystal:NDX`. Then **rebuilt from cache
+  with the network monkey-patched to raise**: identical sha256 + pocket,
+  `from_cache=True`, zero network calls. Criteria 1–4 met; criterion 5's ASUS
+  witness is the one open item.
+- **Honest note carried through:** 7BW1's bound species is `NDX`, a covalent
+  NADP–dihydrofinasteride adduct (75 atoms → a large auto-box). Kept as-is, not
+  trimmed to flatter the pocket (DR-0009).
+- **Tests:** `65 passed` (test_target_store 6, test_targets 8, test_target_api 5).
+  Frontend `tsc --noEmit` + `vite build` green.
+- **Commits (local, unpushed):** `64910c7` M3-1, `ac42715` M3-2, `d474983`
+  M3-3/M3-4 backend, `818ac7b` M3-4 frontend. **Not pushed** — held for Alek's
+  explicit word. ASUS witness steps added to `asus-handoff.md` → M3.
