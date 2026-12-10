@@ -1,0 +1,23 @@
+{
+  "endpoint": "solubility",
+  "tdc_name": "Solubility_AqSolDB",
+  "task": "regression",
+  "unit": "log(mol/L)",
+  "source": "Therapeutics Data Commons (TDC) ADMET Benchmark Group",
+  "official_test_split": true,
+  "train_valid_split": {
+    "method": "random",
+    "valid_fraction": 0.1,
+    "seed": 1
+  },
+  "rows": {
+    "train": 7187,
+    "valid": 798,
+    "test": 1997
+  },
+  "sha256": {
+    "train": "e784a3b7d5a2861542a259f3051828ae151e1416ef5f5f5fc12137750d878962",
+    "valid": "017af4fca75d9672519147469985dacfe34b37065946105f9afde3e7de3d99e2",
+    "test": "5a5fed62dbfec1d604a44f554e9d864b61bbbc629492c907fe5f19ce06ffa579"
+  }
+}

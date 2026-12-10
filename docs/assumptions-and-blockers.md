@@ -5,9 +5,14 @@ numbers."* Append-only; each item keeps its id for cross-reference.
 
 ## Blockers (work that cannot be closed here)
 
-### B-2 — TDC ADMET data acquisition without PyTDC
+### B-2 — TDC ADMET data acquisition without PyTDC  ✅ RESOLVED
 - **Milestone:** M2 (DR-0006, DR-0007).
-- **Status:** OPEN — resolved-by-design, not yet executed.
+- **Status:** **RESOLVED 2026-12-10.** Fetched via `tools/acquire_tdc.py` in an
+  isolated Python 3.11 venv (PyTDC 0.4.1), frozen to `datasets/tdc/<endpoint>/`
+  (train/valid/test.csv + hashed split.json). Row counts: solubility
+  7187/798/1997, caco2 656/72/182, herg 471/52/132, ames 5239/582/1457 (1.3 MB
+  total). Required allowing `dataverse.harvard.edu` on the Cloud1 environment
+  (Alek approved). The app has no PyTDC dependency.
 - **Why:** PyTDC 1.1.15 pins `rdkit<2024.3.1` and `numpy<2.0.0`, conflicting with
   the ASUS-witnessed M1 pins (RDKit 2026.9.3, numpy 2.5.5), and drags a
   Windows-hostile mega-dep tree (cellxgene-census, tiledbsoma, transformers).
@@ -69,10 +74,10 @@ numbers."* Append-only; each item keeps its id for cross-reference.
   <3.15,>=3.11, so it coexists with the M1 pins. torch 2.15.0 (CPU) and
   scikit-learn 1.10.0 both have cp313 Windows wheels. (DR-0006.)
 
-### A-7 — Two Chemprop sub-deps unverified on Windows
-- `descriptastorus` and `cuik_molmaker_pin` (chemprop deps) are not yet confirmed
-  to install from Windows cp313 wheels. Checked at the first M2 build step; if
-  either needs a compiler, baseline-only M2 still ships and the gap is escalated.
+### A-7 — Two Chemprop sub-deps on Windows  ✅ RESOLVED
+- `descriptastorus 2.8.0` (pure-python `py3-none-any`) and `cuik_molmaker_pin
+  2026.9.2` (`py313 win_amd64` wheel) both install on Windows cp313 with no
+  compiler. Chemprop is viable on the ASUS.
 
 ## Resolved
 

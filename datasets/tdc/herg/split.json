@@ -1,0 +1,23 @@
+{
+  "endpoint": "herg",
+  "tdc_name": "hERG",
+  "task": "classification",
+  "unit": "probability(blocker)",
+  "source": "Therapeutics Data Commons (TDC) ADMET Benchmark Group",
+  "official_test_split": true,
+  "train_valid_split": {
+    "method": "random",
+    "valid_fraction": 0.1,
+    "seed": 1
+  },
+  "rows": {
+    "train": 471,
+    "valid": 52,
+    "test": 132
+  },
+  "sha256": {
+    "train": "4c5b298e81238e4ad87378d77d4b1650fb53e3d4927ad30ac573d5e4892d8246",
+    "valid": "a305ee9d63f40525cc3b5e618589430e4acff37730753c61de677f35274927a9",
+    "test": "c49458e6ffedfe4ce884a7ec6a2a9198cb5e5f9a458f8674cedbadd0aba14c74"
+  }
+}

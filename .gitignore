@@ -26,3 +26,6 @@ data/
 
 # TS build info
 *.tsbuildinfo
+
+# TDC acquisition scratch (isolated tool; frozen data lives in datasets/tdc/)
+.tdc_download/
