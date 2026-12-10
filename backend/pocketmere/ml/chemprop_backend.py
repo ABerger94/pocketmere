@@ -126,6 +126,7 @@ def train_endpoint(endpoint: str) -> dict:
     small summary dict.
     """
     warnings.filterwarnings("ignore")
+    config.require_training_space()  # fail loudly if < 3 GB free (§4, DR-0007)
     import torch
     from lightning import pytorch as pl
     from lightning.pytorch.callbacks import EarlyStopping

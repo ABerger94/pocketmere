@@ -83,6 +83,15 @@ class InsufficientDiskSpace(RuntimeError):
     """Raised when a planned download/write would not fit (fail loudly, §4)."""
 
 
+# Fail-loud training/download floor (design doc §4; DR-0007; Alek's ruling: 3 GB).
+MIN_TRAIN_FREE_BYTES = 3 * 1024**3
+
+
+def require_training_space(path: Path | None = None) -> DiskStatus:
+    """Refuse to train/download models unless >= 3 GB is free (fail loudly, §4)."""
+    return require_free_space(MIN_TRAIN_FREE_BYTES, path)
+
+
 def require_free_space(needed_bytes: int, path: Path | None = None) -> DiskStatus:
     """Assert at least ``needed_bytes`` are free, else raise loudly.
 
@@ -116,6 +125,17 @@ def models_dir() -> Path:
     Not committed (regenerable). On the ASUS this is ``E:\\pocketmere\\data\\models``.
     """
     d = data_dir() / "models"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def targets_cache_dir() -> Path:
+    """Runtime target-library cache (fetched structures/ligands), under data dir.
+
+    Not committed (regenerable from the sources). On the ASUS this is
+    ``E:\\pocketmere\\data\\targets``. DR-0008/DR-0009.
+    """
+    d = data_dir() / "targets"
     d.mkdir(parents=True, exist_ok=True)
     return d
 

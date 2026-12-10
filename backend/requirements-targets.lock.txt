@@ -1,0 +1,5 @@
+# Pocketmere M3 target-library lock (targets extra) — verified in the Linux
+# cloud venv (Python 3.13.18), 2026-12-10. See docs/decisions/0009.
+# gemmi has no runtime deps; mmCIF/PDB coordinate parsing only.
+# ASUS (Windows): gemmi-0.7.5-cp313-cp313-win_amd64.whl confirmed via pip download.
+gemmi==0.7.5

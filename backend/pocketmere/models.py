@@ -18,6 +18,20 @@ class ImportRequest(BaseModel):
     name: Optional[str] = None
 
 
+class TargetImportRequest(BaseModel):
+    chembl_target_id: Optional[str] = None
+    query: Optional[str] = None
+    pdb_id: Optional[str] = None
+    max_ligands: int = Field(50, ge=1, le=500)
+
+
+class PocketRequest(BaseModel):
+    structure_id: int
+    kind: Literal["ligand_box", "residue_set", "manual_box"]
+    definition: dict[str, Any]
+    derived_from: Optional[str] = None
+
+
 class DescriptorItem(BaseModel):
     endpoint: str
     value: float

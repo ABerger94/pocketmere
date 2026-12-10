@@ -30,6 +30,9 @@ ml = ["scikit-learn==1.10.0", "joblib>=1.3"]
 # chemprop's own transitive `cuik_molmaker_pin==2026.9.2` hard-pins
 # `rdkit==2026.09.2` — which is why the base rdkit pin is 2026.9.2 (DR-0003).
 chemprop = ["scikit-learn==1.10.0", "joblib>=1.3", "torch==2.15.0", "chemprop==2.3.1"]
+# Target library (M3) — mmCIF/PDB parsing for pocket-box extraction (DR-0009).
+# Structure rendering is client-side in Mol*; gemmi is only for coordinates.
+targets = ["gemmi==0.7.5"]
 
 [project.scripts]
 pocketmere = "pocketmere.cli:main"

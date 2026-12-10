@@ -77,6 +77,59 @@ export interface AdmetBackendsInfo {
   note: string;
 }
 
+export interface Target {
+  id: number;
+  created_at: string;
+  chembl_target_id: string | null;
+  uniprot_accession: string | null;
+  pref_name: string;
+  organism: string | null;
+  target_type: string | null;
+  review_state: string;
+  cache_dir: string;
+}
+
+export interface TargetStructure {
+  id: number;
+  source: string;
+  source_id: string;
+  file_format: string;
+  sha256: string;
+  title: string | null;
+  method: string | null;
+  resolution: number | null;
+  retrieved_at: string;
+  cached: boolean;
+}
+
+export interface TargetLigand {
+  id: number;
+  chembl_molecule_id: string | null;
+  smiles: string | null;
+  pref_name: string | null;
+  activity_type: string | null;
+  activity_value: number | null;
+  activity_unit: string | null;
+  assay_chembl_id: string | null;
+  is_cocrystal: number;
+  pdb_ligand_code: string | null;
+}
+
+export interface Pocket {
+  id: number;
+  structure_id: number;
+  kind: string;
+  definition: { center?: number[]; size?: number[]; residues?: (string | number)[]; [k: string]: unknown };
+  derived_from: string | null;
+}
+
+export interface TargetBundle {
+  target: Target;
+  structures: TargetStructure[];
+  ligands: TargetLigand[];
+  pockets: Pocket[];
+}
+
 export interface Health {
   status: string;
   app_version: string;

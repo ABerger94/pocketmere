@@ -36,6 +36,7 @@ def _bundle_path(endpoint: str) -> Path:
 
 def train_endpoint(endpoint: str) -> dict:
     """Train + persist a baseline model for one endpoint. Returns a small summary."""
+    config.require_training_space()  # fail loudly if < 3 GB free (§4, DR-0007)
     spec = ENDPOINTS[endpoint]
     train, _valid = load_training_data(endpoint)  # test never touched (§8)
     X, _bvs, kept = features.featurize_many(train.smiles)

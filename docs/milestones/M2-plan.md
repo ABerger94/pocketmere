@@ -77,4 +77,15 @@ Concretely, M2 is done when:
 - **R-1 (resolved by design):** PyTDC conflicts with the M1 RDKit/numpy pins →
   quarantined to an isolated acquisition env; app has no PyTDC dep (DR-0006).
 - **R-2:** `descriptastorus`/`cuik_molmaker_pin` Windows installability (A-7).
-- **R-3:** Chemprop CPU training time on 2013 hardware (step-0 smoke test gates it).
+- **R-3 (materialized, managed):** Chemprop CPU training is real but slow. On
+  cloud CPU the four 5-member ensembles took ~2/8/11/18 min (hERG/Caco-2/Ames/
+  solubility); the 2013 ASUS will be slower → tracked as **B-3**. Baseline-only
+  fallback is accepted (Alek's ruling), so this does not block M2.
+
+## Outcome (2026-12-10)
+
+M2 shipped all 4 endpoints on both backends with frozen-split evaluation; see
+`M2-exit-report.md` and `M2-validation-report.md`. Honest headline: Chemprop
+beats the baseline on the two large datasets (solubility, Ames) and loses on the
+two small (Caco-2, hERG), so both backends ship and the choice is per-endpoint.
+Pushed; PR #2 open against `main`; not merged. Open item: B-3 (ASUS witness).

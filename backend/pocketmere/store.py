@@ -17,7 +17,7 @@ from typing import Any
 from . import config
 from . import provenance
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -83,6 +83,70 @@ CREATE TABLE IF NOT EXISTS provenance_records (
     action TEXT NOT NULL,
     input_hash TEXT,
     detail_json TEXT
+);
+
+-- M3 target library (schema v2, additive; DR-0008). All external data carries
+-- its source + id + retrieval time; files also carry a sha256. review_state
+-- starts 'unreviewed' (AI only proposes; §5 governance).
+CREATE TABLE IF NOT EXISTS targets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    chembl_target_id TEXT,
+    uniprot_accession TEXT,
+    pref_name TEXT NOT NULL,
+    organism TEXT,
+    target_type TEXT,
+    review_state TEXT NOT NULL DEFAULT 'unreviewed',
+    cache_dir TEXT NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_targets_chembl
+    ON targets(chembl_target_id) WHERE chembl_target_id IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS target_structures (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    target_id INTEGER NOT NULL,
+    source TEXT NOT NULL,            -- 'PDB' | 'AlphaFold'
+    source_id TEXT NOT NULL,         -- e.g. '7BW1'
+    file_format TEXT NOT NULL,       -- 'mmcif' | 'pdb'
+    cache_path TEXT NOT NULL,        -- relative to data dir
+    sha256 TEXT NOT NULL,
+    title TEXT,
+    method TEXT,
+    resolution REAL,
+    retrieved_at TEXT NOT NULL,
+    FOREIGN KEY(target_id) REFERENCES targets(id)
+);
+CREATE UNIQUE INDEX IF NOT EXISTS ix_structures_target_src
+    ON target_structures(target_id, source, source_id);
+
+CREATE TABLE IF NOT EXISTS target_ligands (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    target_id INTEGER NOT NULL,
+    chembl_molecule_id TEXT,
+    smiles TEXT,
+    pref_name TEXT,
+    activity_type TEXT,              -- e.g. 'IC50'
+    activity_value REAL,
+    activity_unit TEXT,
+    assay_chembl_id TEXT,
+    is_cocrystal INTEGER NOT NULL DEFAULT 0,
+    pdb_ligand_code TEXT,
+    retrieved_at TEXT NOT NULL,
+    FOREIGN KEY(target_id) REFERENCES targets(id)
+);
+
+CREATE TABLE IF NOT EXISTS pockets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    target_id INTEGER NOT NULL,
+    structure_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,              -- 'ligand_box' | 'residue_set' | 'manual_box'
+    definition_json TEXT NOT NULL,   -- box center+size and/or residue list
+    derived_from TEXT,               -- e.g. 'cocrystal:NDX' | 'manual'
+    FOREIGN KEY(target_id) REFERENCES targets(id),
+    FOREIGN KEY(structure_id) REFERENCES target_structures(id)
 );
 """
 
@@ -297,3 +361,172 @@ def _molecule_row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
     d["descriptors"] = json.loads(d.pop("descriptors_json"))
     d["flags"] = json.loads(d.pop("flags_json"))
     return d
+
+
+# --------------------------------------------------------------------------- #
+# M3 target library (DR-0008)
+# --------------------------------------------------------------------------- #
+
+def upsert_target(
+    conn: sqlite3.Connection,
+    *,
+    chembl_target_id: str | None,
+    uniprot_accession: str | None,
+    pref_name: str,
+    organism: str | None,
+    target_type: str | None,
+    cache_dir: str,
+) -> tuple[int, bool]:
+    """Insert a target, or return the existing row if the ChEMBL id matches.
+
+    Returns ``(target_id, created)``; the import attempt is always recorded.
+    """
+    if chembl_target_id:
+        existing = conn.execute(
+            "SELECT id FROM targets WHERE chembl_target_id = ?", (chembl_target_id,)
+        ).fetchone()
+        if existing:
+            tid = int(existing["id"])
+            record_provenance(
+                conn, "target", tid, "import-dedupe", None,
+                {"chembl_target_id": chembl_target_id, "uniprot": uniprot_accession},
+            )
+            return tid, False
+
+    cur = conn.execute(
+        "INSERT INTO targets(created_at, chembl_target_id, uniprot_accession, pref_name, "
+        "organism, target_type, review_state, cache_dir) VALUES(?,?,?,?,?,?, 'unreviewed', ?)",
+        (_now(), chembl_target_id, uniprot_accession, pref_name, organism, target_type, cache_dir),
+    )
+    conn.commit()
+    tid = int(cur.lastrowid)
+    record_provenance(
+        conn, "target", tid, "import-create", None,
+        {"chembl_target_id": chembl_target_id, "uniprot": uniprot_accession,
+         "pref_name": pref_name, "organism": organism},
+    )
+    return tid, True
+
+
+def add_structure(
+    conn: sqlite3.Connection,
+    target_id: int,
+    *,
+    source: str,
+    source_id: str,
+    file_format: str,
+    cache_path: str,
+    sha256: str,
+    title: str | None,
+    method: str | None,
+    resolution: float | None,
+    retrieved_at: str,
+) -> int:
+    cur = conn.execute(
+        "INSERT INTO target_structures(created_at, target_id, source, source_id, file_format, "
+        "cache_path, sha256, title, method, resolution, retrieved_at) VALUES(?,?,?,?,?,?,?,?,?,?,?) "
+        "ON CONFLICT(target_id, source, source_id) DO UPDATE SET "
+        "cache_path=excluded.cache_path, sha256=excluded.sha256, title=excluded.title, "
+        "method=excluded.method, resolution=excluded.resolution, retrieved_at=excluded.retrieved_at",
+        (_now(), target_id, source, source_id, file_format, cache_path, sha256,
+         title, method, resolution, retrieved_at),
+    )
+    conn.commit()
+    row = conn.execute(
+        "SELECT id FROM target_structures WHERE target_id=? AND source=? AND source_id=?",
+        (target_id, source, source_id),
+    ).fetchone()
+    sid = int(row["id"])
+    record_provenance(
+        conn, "target_structure", sid, "fetch", sha256,
+        {"source": source, "source_id": source_id, "cache_path": cache_path},
+    )
+    return sid
+
+
+def add_ligand(conn: sqlite3.Connection, target_id: int, lig: dict[str, Any]) -> int:
+    cur = conn.execute(
+        "INSERT INTO target_ligands(created_at, target_id, chembl_molecule_id, smiles, pref_name, "
+        "activity_type, activity_value, activity_unit, assay_chembl_id, is_cocrystal, pdb_ligand_code, "
+        "retrieved_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+        (
+            _now(), target_id, lig.get("chembl_molecule_id"), lig.get("smiles"), lig.get("pref_name"),
+            lig.get("activity_type"), lig.get("activity_value"), lig.get("activity_unit"),
+            lig.get("assay_chembl_id"), 1 if lig.get("is_cocrystal") else 0,
+            lig.get("pdb_ligand_code"), lig.get("retrieved_at", _now()),
+        ),
+    )
+    conn.commit()
+    return int(cur.lastrowid)
+
+
+def add_pocket(
+    conn: sqlite3.Connection,
+    target_id: int,
+    structure_id: int,
+    *,
+    kind: str,
+    definition: dict[str, Any],
+    derived_from: str | None,
+) -> int:
+    cur = conn.execute(
+        "INSERT INTO pockets(created_at, target_id, structure_id, kind, definition_json, derived_from) "
+        "VALUES(?,?,?,?,?,?)",
+        (_now(), target_id, structure_id, kind, json.dumps(definition), derived_from),
+    )
+    conn.commit()
+    pid = int(cur.lastrowid)
+    record_provenance(
+        conn, "pocket", pid, "create", None,
+        {"kind": kind, "derived_from": derived_from, "structure_id": structure_id},
+    )
+    return pid
+
+
+def get_target(conn: sqlite3.Connection, target_id: int) -> dict[str, Any] | None:
+    row = conn.execute("SELECT * FROM targets WHERE id = ?", (target_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def get_target_by_chembl(conn: sqlite3.Connection, chembl_target_id: str) -> dict[str, Any] | None:
+    row = conn.execute(
+        "SELECT * FROM targets WHERE chembl_target_id = ?", (chembl_target_id,)
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def list_targets(conn: sqlite3.Connection, limit: int = 200) -> list[dict[str, Any]]:
+    rows = conn.execute("SELECT * FROM targets ORDER BY id DESC LIMIT ?", (limit,)).fetchall()
+    return [dict(r) for r in rows]
+
+
+def get_structure(conn: sqlite3.Connection, structure_id: int) -> dict[str, Any] | None:
+    row = conn.execute("SELECT * FROM target_structures WHERE id = ?", (structure_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def structures_for_target(conn: sqlite3.Connection, target_id: int) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM target_structures WHERE target_id = ? ORDER BY id", (target_id,)
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def ligands_for_target(conn: sqlite3.Connection, target_id: int, limit: int = 500) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM target_ligands WHERE target_id = ? ORDER BY is_cocrystal DESC, id LIMIT ?",
+        (target_id, limit),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def pockets_for_target(conn: sqlite3.Connection, target_id: int) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM pockets WHERE target_id = ? ORDER BY id", (target_id,)
+    ).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["definition"] = json.loads(d.pop("definition_json"))
+        out.append(d)
+    return out
