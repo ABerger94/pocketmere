@@ -140,6 +140,28 @@ def targets_cache_dir() -> Path:
     return d
 
 
+def engines_dir() -> Path:
+    """Where fetched engine binaries live (the AutoDock Vina executable).
+
+    Not committed (platform-specific, verified by sha256). On the ASUS this is
+    ``E:\\pocketmere\\data\\engines``. DR-0010.
+    """
+    d = data_dir() / "engines"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def docking_cache_dir() -> Path:
+    """Runtime docking outputs (prepared PDBQT, poses), under the data dir.
+
+    Not committed (regenerable). On the ASUS this is
+    ``E:\\pocketmere\\data\\docking``. DR-0011.
+    """
+    d = data_dir() / "docking"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def code_version() -> str:
     """Short git commit if available, else the package version.
 
