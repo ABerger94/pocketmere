@@ -53,6 +53,38 @@ def _doctor() -> int:
     return 0 if ok else 1
 
 
+def _train_admet(backend: str, endpoints: list[str] | None) -> int:
+    from .ml.base import ENDPOINTS
+    eps = endpoints or list(ENDPOINTS)
+    if backend == "baseline":
+        from .ml.baseline import train_endpoint
+        for e in eps:
+            print(f"training baseline/{e} ...", flush=True)
+            s = train_endpoint(e)
+            print(f"  done: n_train={s['n_train']} task={s['task']}")
+    elif backend == "chemprop":
+        from .ml.chemprop_backend import train_endpoint  # M2-4
+        for e in eps:
+            print(f"training chemprop/{e} ...", flush=True)
+            train_endpoint(e)
+    else:
+        print(f"unknown backend {backend!r}")
+        return 2
+    return 0
+
+
+def _eval_admet(backend: str, endpoints: list[str] | None) -> int:
+    import json
+    from .ml.base import ENDPOINTS
+    from .ml.evaluate import evaluate_backend
+    from .ml.registry import get_predictor
+    eps = endpoints or list(ENDPOINTS)
+    predictor = get_predictor(backend)
+    results = [evaluate_backend(predictor, e) for e in eps]
+    print(json.dumps(results, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pocketmere", description="Pocketmere local molecular modeling (M1).")
     sub = parser.add_subparsers(dest="cmd")
@@ -63,11 +95,23 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("doctor", help="Self-check the install (no server).")
 
+    p_train = sub.add_parser("train-admet", help="Train baseline ADMET models on frozen TDC splits.")
+    p_train.add_argument("--backend", default="baseline")
+    p_train.add_argument("--endpoints", nargs="*", default=None)
+
+    p_eval = sub.add_parser("eval-admet", help="Evaluate a backend on frozen held-out TDC test splits.")
+    p_eval.add_argument("--backend", default="baseline")
+    p_eval.add_argument("--endpoints", nargs="*", default=None)
+
     args = parser.parse_args(argv)
     if args.cmd == "serve":
         return _serve(args.host, args.port)
     if args.cmd == "doctor":
         return _doctor()
+    if args.cmd == "train-admet":
+        return _train_admet(args.backend, args.endpoints)
+    if args.cmd == "eval-admet":
+        return _eval_admet(args.backend, args.endpoints)
     parser.print_help()
     return 0
 
