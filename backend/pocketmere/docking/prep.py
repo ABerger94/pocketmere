@@ -96,6 +96,11 @@ def prepare_receptor(pdb_path: Path, dest_dir: Path, stem: str = "receptor") -> 
         "-o", str(out_base),
         "-p",                       # write the PDBQT
         "--charge_model", "gasteiger",
+        "--allow_bad_res",          # drop residues that don't match templates
+                                    # (incomplete crystal side chains) instead of
+                                    # failing the whole receptor — recorded below
+        "--default_altloc", "A",    # pick a single altloc where the crystal has
+                                    # alternate conformations
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     out_pdbqt = out_base.with_suffix(".pdbqt")
@@ -104,4 +109,14 @@ def prepare_receptor(pdb_path: Path, dest_dir: Path, stem: str = "receptor") -> 
             "mk_prepare_receptor failed "
             f"(exit {proc.returncode}): {(proc.stderr or proc.stdout).strip()[:400]}"
         )
-    return ReceptorInput(pdbqt_path=out_pdbqt, sha256=_sha256_file(out_pdbqt))
+    notes = _deleted_residues_note(proc.stdout + "\n" + proc.stderr)
+    return ReceptorInput(pdbqt_path=out_pdbqt, sha256=_sha256_file(out_pdbqt), notes=notes)
+
+
+def _deleted_residues_note(log: str) -> str | None:
+    """Record residues Meeko dropped (incomplete side chains), for provenance."""
+    dropped = [
+        ln.strip() for ln in log.splitlines()
+        if "template matching failed" in ln.lower() or "ignored due to allow_bad_res" in ln.lower()
+    ]
+    return "; ".join(dropped)[:500] if dropped else None

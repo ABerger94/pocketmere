@@ -1,0 +1,20 @@
+{
+  "description": "Pocketmere M4 redocking benchmark set (frozen 2026-12-10, DR-0011 / design doc §8). Non-covalent, drug-like public co-crystal complexes, anchored on the androgen receptor. Ligand codes are pinned for reproducibility. Method: split the crystal ligand from its receptor, re-dock a freshly embedded copy, score top-pose symmetry-corrected heavy-atom RMSD vs the crystal pose; success <= 2.0 Å; every attempt counted (failures included).",
+  "frozen_date": "2026-12-10",
+  "engine": "autodock-vina 1.2.5",
+  "params": {"exhaustiveness": 8, "num_modes": 9, "energy_range": 3.0, "seed": 42},
+  "success_rmsd_A": 2.0,
+  "entries": [
+    {"pdb_id": "2AM9", "ligand_code": "TES", "note": "androgen receptor + testosterone (anchor)"},
+    {"pdb_id": "1E3G", "ligand_code": "R18", "note": "androgen receptor + metribolone (anchor 2)"},
+    {"pdb_id": "1STP", "ligand_code": "BTN", "note": "streptavidin + biotin"},
+    {"pdb_id": "1OYT", "ligand_code": "FSN", "note": "thrombin + inhibitor"},
+    {"pdb_id": "1UNL", "ligand_code": "RRC", "note": "CDK5/p25 + roscovitine analogue"},
+    {"pdb_id": "4COX", "ligand_code": "IMN", "note": "COX-2 + indomethacin (HEM cofactor skipped)"},
+    {"pdb_id": "1HVY", "ligand_code": "D16", "note": "thymidylate synthase + antifolate"}
+  ],
+  "excluded": [
+    {"pdb_id": "3PTB", "ligand_code": "BEN", "reason": "benzamidine is a 9-heavy-atom fragment, not drug-like (below the 10-atom screen); excluded on the record, not a docking failure"},
+    {"pdb_id": "7BW1", "ligand_code": "NDX", "reason": "5a-reductase 2 / finasteride adduct is COVALENT (mechanism-based NADP-dihydrofinasteride), invalid for an RMSD redocking metric; excluded on the record (DR-0009/DR-0011)"}
+  ]
+}

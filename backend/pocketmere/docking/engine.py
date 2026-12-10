@@ -44,6 +44,7 @@ class DockParams:
 class ReceptorInput:
     pdbqt_path: Path
     sha256: str
+    notes: str | None = None         # e.g. incomplete residues deleted during prep
 
 
 @dataclass(frozen=True)
