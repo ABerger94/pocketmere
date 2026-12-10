@@ -5,9 +5,11 @@ from __future__ import annotations
 from pocketmere import store
 
 
-def test_schema_version_is_v2(tmp_db):
+def test_schema_version_current(tmp_db):
+    # M3 introduced v2; M4 bumped to v3. Assert against the module constant so
+    # this stays correct as the schema grows.
     row = tmp_db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
-    assert row["value"] == "2"
+    assert row["value"] == str(store.SCHEMA_VERSION) == "3"
 
 
 def test_upsert_target_dedupes_on_chembl_id(tmp_db):
@@ -116,5 +118,6 @@ def test_init_db_upgrades_v1_database_in_place(tmp_path):
         cache_dir="targets/CHEMBL1856",
     )
     assert created is True
-    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()["value"] == "2"
+    # init_db always writes the current schema version (now 3 after M4).
+    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()["value"] == str(store.SCHEMA_VERSION)
     conn.close()

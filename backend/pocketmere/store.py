@@ -17,7 +17,7 @@ from typing import Any
 from . import config
 from . import provenance
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -148,6 +148,49 @@ CREATE TABLE IF NOT EXISTS pockets (
     FOREIGN KEY(target_id) REFERENCES targets(id),
     FOREIGN KEY(structure_id) REFERENCES target_structures(id)
 );
+
+-- M4 (docking), schema v3. One row per dock invocation; failures are
+-- first-class (status != 'ok', zero poses). Full parameters + seed + engine
+-- version are stored so a run reproduces bit-for-bit on the same machine.
+CREATE TABLE IF NOT EXISTS docking_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    target_id INTEGER NOT NULL,
+    structure_id INTEGER NOT NULL,
+    pocket_id INTEGER NOT NULL,
+    ligand_source TEXT NOT NULL,     -- 'library:<mol_id>' | 'cocrystal:<code>' | 'smiles'
+    ligand_ref TEXT NOT NULL,        -- the molecule id / code / SMILES docked
+    engine_name TEXT NOT NULL,       -- 'vina'
+    engine_version TEXT NOT NULL,    -- '1.2.5'
+    engine_tier TEXT NOT NULL,       -- 'L' | 'P'
+    box_cx REAL, box_cy REAL, box_cz REAL,
+    box_sx REAL, box_sy REAL, box_sz REAL,
+    exhaustiveness INTEGER,
+    num_modes INTEGER,
+    energy_range REAL,
+    seed INTEGER,
+    params_json TEXT NOT NULL,       -- full parameter dump (nothing implicit)
+    status TEXT NOT NULL,            -- 'ok'|'prep_failed'|'no_pose'|'timeout'|'error'
+    status_detail TEXT,              -- honest failure reason when not 'ok'
+    review_state TEXT NOT NULL DEFAULT 'unreviewed',
+    FOREIGN KEY(target_id) REFERENCES targets(id),
+    FOREIGN KEY(structure_id) REFERENCES target_structures(id),
+    FOREIGN KEY(pocket_id) REFERENCES pockets(id)
+);
+
+CREATE TABLE IF NOT EXISTS docking_poses (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    run_id INTEGER NOT NULL,
+    mode_rank INTEGER NOT NULL,      -- 1 = best
+    affinity_kcal_mol REAL NOT NULL, -- Vina score (always labelled with its unit)
+    rmsd_lb REAL,                    -- Vina's own bounds vs. its top mode
+    rmsd_ub REAL,
+    pose_sdf_path TEXT,              -- relative to data dir
+    sha256 TEXT,
+    FOREIGN KEY(run_id) REFERENCES docking_runs(id)
+);
+CREATE INDEX IF NOT EXISTS ix_poses_run ON docking_poses(run_id);
 """
 
 
@@ -530,3 +573,130 @@ def pockets_for_target(conn: sqlite3.Connection, target_id: int) -> list[dict[st
         d["definition"] = json.loads(d.pop("definition_json"))
         out.append(d)
     return out
+
+
+def get_pocket(conn: sqlite3.Connection, pocket_id: int) -> dict[str, Any] | None:
+    row = conn.execute("SELECT * FROM pockets WHERE id = ?", (pocket_id,)).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    d["definition"] = json.loads(d.pop("definition_json"))
+    return d
+
+
+# --------------------------------------------------------------------------- #
+# Docking (M4, schema v3)
+# --------------------------------------------------------------------------- #
+
+def create_docking_run(
+    conn: sqlite3.Connection,
+    *,
+    target_id: int,
+    structure_id: int,
+    pocket_id: int,
+    ligand_source: str,
+    ligand_ref: str,
+    engine_name: str,
+    engine_version: str,
+    engine_tier: str,
+    box_center: tuple[float, float, float],
+    box_size: tuple[float, float, float],
+    exhaustiveness: int | None,
+    num_modes: int | None,
+    energy_range: float | None,
+    seed: int | None,
+    params: dict[str, Any],
+    status: str = "ok",
+    status_detail: str | None = None,
+) -> int:
+    """Create one docking-run row. A failed run is created with status != 'ok'
+    and no poses — failures are recorded, never dropped (§8)."""
+    cur = conn.execute(
+        "INSERT INTO docking_runs("
+        "created_at, target_id, structure_id, pocket_id, ligand_source, ligand_ref, "
+        "engine_name, engine_version, engine_tier, "
+        "box_cx, box_cy, box_cz, box_sx, box_sy, box_sz, "
+        "exhaustiveness, num_modes, energy_range, seed, params_json, status, status_detail) "
+        "VALUES(?,?,?,?,?,?, ?,?,?, ?,?,?,?,?,?, ?,?,?,?,?,?,?)",
+        (
+            _now(), target_id, structure_id, pocket_id, ligand_source, ligand_ref,
+            engine_name, engine_version, engine_tier,
+            box_center[0], box_center[1], box_center[2],
+            box_size[0], box_size[1], box_size[2],
+            exhaustiveness, num_modes, energy_range, seed,
+            json.dumps(params), status, status_detail,
+        ),
+    )
+    conn.commit()
+    run_id = int(cur.lastrowid)
+    record_provenance(
+        conn, "docking_run", run_id, "dock", None,
+        {
+            "engine": f"{engine_name} {engine_version}", "tier": engine_tier,
+            "ligand_source": ligand_source, "ligand_ref": ligand_ref,
+            "structure_id": structure_id, "pocket_id": pocket_id,
+            "seed": seed, "status": status,
+        },
+    )
+    return run_id
+
+
+def set_docking_status(
+    conn: sqlite3.Connection, run_id: int, status: str, detail: str | None = None
+) -> None:
+    conn.execute(
+        "UPDATE docking_runs SET status = ?, status_detail = ? WHERE id = ?",
+        (status, detail, run_id),
+    )
+    conn.commit()
+
+
+def add_docking_pose(
+    conn: sqlite3.Connection,
+    run_id: int,
+    *,
+    mode_rank: int,
+    affinity_kcal_mol: float,
+    rmsd_lb: float | None = None,
+    rmsd_ub: float | None = None,
+    pose_sdf_path: str | None = None,
+    sha256: str | None = None,
+) -> int:
+    cur = conn.execute(
+        "INSERT INTO docking_poses("
+        "created_at, run_id, mode_rank, affinity_kcal_mol, rmsd_lb, rmsd_ub, pose_sdf_path, sha256) "
+        "VALUES(?,?,?,?,?,?,?,?)",
+        (_now(), run_id, mode_rank, affinity_kcal_mol, rmsd_lb, rmsd_ub, pose_sdf_path, sha256),
+    )
+    conn.commit()
+    return int(cur.lastrowid)
+
+
+def _docking_run_row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+    d = dict(row)
+    d["params"] = json.loads(d.pop("params_json"))
+    d["box_center"] = [d.pop("box_cx"), d.pop("box_cy"), d.pop("box_cz")]
+    d["box_size"] = [d.pop("box_sx"), d.pop("box_sy"), d.pop("box_sz")]
+    return d
+
+
+def get_docking_run(conn: sqlite3.Connection, run_id: int) -> dict[str, Any] | None:
+    row = conn.execute("SELECT * FROM docking_runs WHERE id = ?", (run_id,)).fetchone()
+    return _docking_run_row_to_dict(row) if row else None
+
+
+def docking_runs_for_target(
+    conn: sqlite3.Connection, target_id: int, limit: int = 200
+) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM docking_runs WHERE target_id = ? ORDER BY id DESC LIMIT ?",
+        (target_id, limit),
+    ).fetchall()
+    return [_docking_run_row_to_dict(r) for r in rows]
+
+
+def poses_for_run(conn: sqlite3.Connection, run_id: int) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM docking_poses WHERE run_id = ? ORDER BY mode_rank", (run_id,)
+    ).fetchall()
+    return [dict(r) for r in rows]
