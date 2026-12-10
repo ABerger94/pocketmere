@@ -5,9 +5,20 @@ numbers."* Append-only; each item keeps its id for cross-reference.
 
 ## Blockers (work that cannot be closed here)
 
-### B-1 — "Install verified on the ASUS" / "runs from a fresh shell on the ASUS"
+### B-2 — TDC ADMET data acquisition without PyTDC
+- **Milestone:** M2 (DR-0006, DR-0007).
+- **Status:** OPEN — resolved-by-design, not yet executed.
+- **Why:** PyTDC 1.1.15 pins `rdkit<2024.3.1` and `numpy<2.0.0`, conflicting with
+  the ASUS-witnessed M1 pins (RDKit 2026.9.3, numpy 2.5.5), and drags a
+  Windows-hostile mega-dep tree (cellxgene-census, tiledbsoma, transformers).
+- **Plan:** fetch the 4 ADMET sets with TDC's official benchmark split in an
+  isolated env (older Python), freeze to `data/tdc/<endpoint>/{train,valid,test}.csv`
+  + `split.json` (hashes), commit. The app never imports `tdc`.
+
+### B-1 — "Install verified on the ASUS" / "runs from a fresh shell on the ASUS"  ✅ RESOLVED
 - **Milestone:** M1 exit gate (§9).
-- **Status:** OPEN — can only be closed by Alek on the ASUS.
+- **Status:** **RESOLVED 2026-12-10** — Alek ran it on the ASUS and confirmed it
+  works; PR #1 merged to `main`. The full M1 exit gate is met.
 - **Why:** M1 is authored in a Linux cloud container; no `E:` drive, no Windows,
   no ASUS attached to this session (DR-0001).
 - **What is already de-risked here (as of M1 close, 2026-12-10):** RDKit 2026.9.3
@@ -53,6 +64,17 @@ numbers."* Append-only; each item keeps its id for cross-reference.
   any download, fail loudly" rule is satisfied without WMI. Not exercised in M1
   (no downloads); wired and unit-tested for M2.
 
+### A-6 — Chemprop is stack-compatible (unlike PyTDC)
+- Chemprop 2.3.1 leaves `rdkit` and `numpy` **unpinned** and supports Python
+  <3.15,>=3.11, so it coexists with the M1 pins. torch 2.15.0 (CPU) and
+  scikit-learn 1.10.0 both have cp313 Windows wheels. (DR-0006.)
+
+### A-7 — Two Chemprop sub-deps unverified on Windows
+- `descriptastorus` and `cuik_molmaker_pin` (chemprop deps) are not yet confirmed
+  to install from Windows cp313 wheels. Checked at the first M2 build step; if
+  either needs a compiler, baseline-only M2 still ships and the gap is escalated.
+
 ## Resolved
 
-_(none yet)_
+- **B-1** (2026-12-10) — M1 install + fresh-shell run witnessed by Alek on the
+  ASUS; PR #1 merged. M1 exit gate fully met.
