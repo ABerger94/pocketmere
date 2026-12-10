@@ -56,4 +56,26 @@ container**, not the ASUS (DR-0001). Python 3.13.18, Node 22.23.5, 60 GB free,
 2. Language checker split multi-word negation cues into tokens ("is"/"a"),
    wrongly negating everything → rewrote as sentence-scoped negation.
 
-_Next: frontend (React/Tailwind/Vite/TS + Mol* + 2D panel), build-verify + screenshot._
+**Commit 3 — frontend (React/Tailwind/Vite/TS + Mol* + 2D panel).**
+- Vite 6 + React 18 + TypeScript (strict) + Tailwind 3.4, mobile-first.
+- Components: `MoleculeImport` (SMILES/name/MOL block + seed chips),
+  `Structure2D` (RDKit SVG via `/svg`), `MolstarViewer` (Mol* 5.13.1, loads the
+  `/mol3d` MOL block; degrades gracefully if WebGL is absent),
+  `DescriptorPanel` (every value shows model+version+unit; Lipinski/Veber as
+  individual checks), `Disclaimer` (verbatim §2 banner), `App` shell + library.
+- Dev proxies `/api` to uvicorn; prod is served by FastAPI from `frontend/dist`.
+- Pinned Mol* after checking the registry (my first guess, 4.19, didn't exist;
+  real latest is 5.13.1). Fixed the Vite-template TS6310 by dropping project
+  references for a single type-check-only tsconfig.
+
+**Evidence (cloud):**
+- `npm run build` → `tsc --noEmit` clean, `vite build` OK (1619 modules; Mol*
+  scss skin compiled via sass).
+- Served the built app from `pocketmere serve`; curl confirmed `/` (HTML),
+  `/api/health`, import aspirin (InChIKey BSYNRYMUTXBXSQ-UHFFFAOYSA-N) + caffeine,
+  `/svg`, `/mol3d`, and 422 on an unknown name.
+- Headless Chromium (Playwright) drove the UI: **Mol* rendered a real WebGL
+  canvas (596×636) for both molecules.** Screenshots in `docs/evidence/`:
+  `m1-aspirin-desktop.png`, `m1-caffeine-desktop.png`, `m1-aspirin-mobile.png`.
+
+_Next: exit-gate report + ASUS handoff runbook (close-out of M1 to Alek)._
