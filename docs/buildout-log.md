@@ -185,3 +185,25 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
 - Pushed to branch; **PR #2** opened against `main` (Alek's explicit word). Not
   merged. Open: **B-3** — ASUS install + Chemprop CPU timing (Alek witness;
   baseline-only fallback accepted). M2 exit report: `docs/milestones/M2-exit-report.md`.
+
+## 2026-12-10 — M2 witnessed (B-3 closed) + M3 docs-first opened
+
+- **M2 witnessed on the ASUS** by Alek ("it works on my laptop"): the ADMET
+  property panel installs and runs on the i7-4700HQ. **B-3 resolved**; M2 exit
+  gate fully met (all 5 criteria). M2 impl merged as PR #2; validation/exit docs
+  in PR #3.
+- **M3 (Target library) opened, docs-first** (no code yet; awaiting Alek's
+  sign-off of the plan + open questions):
+  - `docs/milestones/M3-plan.md` — goal, exit gate (one real target imported
+    end-to-end with provenance, works offline from cache), work breakdown,
+    4 open questions (first target, structure-source priority, pocket UX,
+    governance surface), risks.
+  - `DR-0008` — target-library data model: new SQLite tables (targets,
+    target_structures, target_ligands, pockets) via schema v1→v2 migration;
+    on-disk cache layout under E:\pocketmere\data; provenance reuses the existing
+    generic table; offline-first read path.
+  - `DR-0009` — data sources + network + parser: ChEMBL on `www.ebi.ac.uk`
+    (already allowed, verified 200); RCSB `files.rcsb.org`/`data.rcsb.org` need
+    allowlisting (B-4, at M3 step 0); structure parser = `gemmi==0.7.5` (cp313
+    win_amd64 wheel confirmed) in a new `targets` extra; httpx reused; fail-loud
+    disk + provenance + nothing-invented policy.

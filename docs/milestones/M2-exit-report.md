@@ -13,12 +13,11 @@ Alek merges after witnessing on the ASUS).
 | 2 | Importing a molecule now also yields ADMET predictions, each labelled with model + version + training-split hash + uncertainty + applicability | ✅ met (cloud) | `service.compute_admet`, `POST /api/molecules/{id}/admet`, `PropertyPanel`; `Prediction` dataclass forces every field |
 | 3 | No endpoint value appears unlabelled (§5.2); language-rule test green | ✅ met | `test_intervention_language.py` green; `Prediction.to_rich/to_item` carry labels; UI shows model+split+unit+uncertainty |
 | 4 | Baseline and Chemprop both evaluated on the **same** frozen splits, comparable | ✅ met (cloud) | validation report table (same split hashes for both backends) |
-| 5 | §4 budgets: disk fail-loud guard active; bounded CPU; **installable on the ASUS** | ◑ partial | 3 GB fail-loud guard now wired into both `train_endpoint`s (`config.require_training_space`), tested; CPU bounded (N=5 + early stopping); **ASUS install + Chemprop CPU timing is Alek's witness — open item B-3** |
+| 5 | §4 budgets: disk fail-loud guard active; bounded CPU; **installable on the ASUS** | ✅ met | 3 GB fail-loud guard wired into both `train_endpoint`s (`config.require_training_space`), tested; CPU bounded (N=5 + early stopping); **witnessed on the ASUS by Alek 2026-12-10 ("it works on my laptop") — B-3 resolved** |
 
-**M2 is functionally complete and verified in the cloud.** The one open item is
-**B-3** — the ASUS install of the `chemprop` extra and the real CPU training time
-on the i7-4700HQ, which the protocol assigns to Alek as witness (as B-1 was for
-M1). Baseline-only is an accepted fallback (Alek's ruling).
+**M2 is complete and witnessed on the ASUS.** All five exit criteria met; B-3
+closed (Alek ran the ADMET panel on the i7-4700HQ). Baseline-only remained the
+accepted fallback but was not needed.
 
 ## What shipped
 

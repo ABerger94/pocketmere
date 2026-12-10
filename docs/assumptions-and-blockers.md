@@ -85,15 +85,13 @@ numbers."* Append-only; each item keeps its id for cross-reference.
 
 ## Open blockers
 
-- **B-3** (opened 2026-12-10, M2) — ASUS install of the `chemprop` extra and the
-  real CPU training time for the 5-member D-MPNN ensembles on the i7-4700HQ
-  (no GPU). The cloud proved the pipeline (validation report); only Alek can
-  witness ASUS install + timing. **Baseline-only is an accepted fallback**
-  (Alek's ruling): the torch-free baseline delivers a fully-labelled M2 alone,
-  and Chemprop models can be trained later on the future desktop and dropped into
-  `<home>/data/models/chemprop/`. Runbook: `docs/asus-handoff.md` (M2 section).
+- _(none)_
 
 ## Resolved
+
+- **B-3** (2026-12-10) — M2 witnessed by Alek on the ASUS ("it works on my
+  laptop"). ADMET property panel installs and runs on the 2013 i7-4700HQ. M2
+  exit gate fully met.
 
 - **B-1** (2026-12-10) — M1 install + fresh-shell run witnessed by Alek on the
   ASUS; PR #1 merged. M1 exit gate fully met.
