@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 
 from . import chem, config, store
 from .disclaimers import NON_CLAIMS
-from .models import HealthOut, ImportRequest, MoleculeOut, SeedsOut
+from .models import HealthOut, ImportRequest, MoleculeOut, PocketRequest, SeedsOut, TargetImportRequest
 from .seeds import seed_names
 from .service import import_molecule
 
@@ -157,6 +157,66 @@ def molecule_mol3d(molecule_id: int) -> Response:
         media_type="chemical/x-mdl-molfile",
         headers={"X-Pocketmere-Embed-Params": str(embedded.params)},
     )
+
+
+# --------------------------------------------------------------------------- #
+# M3 target library
+# --------------------------------------------------------------------------- #
+
+@app.get("/api/targets")
+def list_targets() -> dict:
+    return {"targets": store.list_targets(_conn())}
+
+
+@app.post("/api/targets/import")
+def import_target(req: TargetImportRequest) -> dict:
+    from .targets.service import import_target as _import
+    if not req.chembl_target_id and not req.query:
+        raise HTTPException(status_code=422, detail="Provide chembl_target_id or query.")
+    try:
+        return _import(
+            _conn(), chembl_target_id=req.chembl_target_id, query=req.query,
+            pdb_id=req.pdb_id, max_ligands=req.max_ligands, offline=False,
+        )
+    except Exception as exc:  # network/parse failures surface honestly, not as fake data
+        raise HTTPException(status_code=502, detail=f"Target import failed: {exc}") from exc
+
+
+@app.get("/api/targets/{target_id}")
+def get_target(target_id: int) -> dict:
+    from .targets.service import load_target
+    try:
+        return load_target(_conn(), target_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Target not found.")
+
+
+@app.get("/api/targets/{target_id}/structure/{structure_id}")
+def target_structure_file(target_id: int, structure_id: int) -> Response:
+    from .targets.service import structure_file_path
+    row = store.get_structure(_conn(), structure_id)
+    if row is None or row["target_id"] != target_id:
+        raise HTTPException(status_code=404, detail="Structure not found.")
+    path = structure_file_path(row)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Structure not in local cache; re-import online.")
+    media = "chemical/x-cif" if row["file_format"] == "mmcif" else "chemical/x-pdb"
+    return Response(content=path.read_bytes(), media_type=media,
+                    headers={"X-Pocketmere-Source": f"{row['source']}:{row['source_id']}"})
+
+
+@app.post("/api/targets/{target_id}/pockets")
+def add_target_pocket(target_id: int, req: PocketRequest) -> dict:
+    if store.get_target(_conn(), target_id) is None:
+        raise HTTPException(status_code=404, detail="Target not found.")
+    struct = store.get_structure(_conn(), req.structure_id)
+    if struct is None or struct["target_id"] != target_id:
+        raise HTTPException(status_code=404, detail="Structure not found for this target.")
+    pid = store.add_pocket(
+        _conn(), target_id, req.structure_id, kind=req.kind,
+        definition=req.definition, derived_from=req.derived_from or "manual",
+    )
+    return {"pocket_id": pid}
 
 
 # --------------------------------------------------------------------------- #
