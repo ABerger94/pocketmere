@@ -1,4 +1,12 @@
-import type { AdmetBackendsInfo, AdmetResult, Health, Molecule, Target, TargetBundle } from "./types";
+import type {
+  AdmetBackendsInfo,
+  AdmetResult,
+  DockingRun,
+  Health,
+  Molecule,
+  Target,
+  TargetBundle,
+} from "./types";
 
 async function jsonOrThrow(res: Response) {
   if (!res.ok) {
@@ -63,4 +71,27 @@ export const api = {
 
   targetStructureUrl: (targetId: number, structureId: number) =>
     `/api/targets/${targetId}/structure/${structureId}`,
+
+  dock: (
+    targetId: number,
+    body: {
+      pocket_id: number;
+      ligand_source: "smiles" | "library" | "cocrystal";
+      ligand_ref: string;
+      exhaustiveness?: number;
+      num_modes?: number;
+      seed?: number;
+      timeout_s?: number;
+    },
+  ): Promise<DockingRun> =>
+    fetch(`/api/targets/${targetId}/dock`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(jsonOrThrow),
+
+  listDockingRuns: (targetId: number): Promise<{ runs: DockingRun[] }> =>
+    fetch(`/api/targets/${targetId}/docking`).then(jsonOrThrow),
+
+  poseSdfUrl: (poseId: number) => `/api/docking/poses/${poseId}/sdf`,
 };

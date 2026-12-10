@@ -272,3 +272,26 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
   DB but not `POCKETMERE_HOME`, so `test_target_api` read the developer's real
   `~/.pocketmere` cache and only passed when it was empty. Fixture now isolates
   the home too; `65 passed` hermetically.
+
+## 2026-12-10 — M4 (Docking) code complete; cloud-proven, ASUS-pending
+
+- **M4-1..M4-4 implemented.** AutoDock Vina 1.2.5 (executable, subprocess) behind
+  a `DockingEngine` interface; Meeko+RDKit prep; schema v3 docking_runs/poses
+  (failures first-class); docking API + a **Docking** UI panel with a Mol* pose
+  overlay.
+- **Exit gate proven (cloud)** — redocking benchmark (`M4-validation-report.md`,
+  frozen set `datasets/docking/redock_benchmark.json`): 7 drug-like attempts,
+  7/7 docked, **6/7 ≤2 Å (85.7%)**, median 0.51 Å; AR anchors 0.068/0.427 Å;
+  one honest miss 1HVY 2.80 Å; 3PTB (fragment) + 7BW1 (covalent finasteride)
+  excluded on the record. Product path also proven end-to-end: import AR
+  (CHEMBL1871/2AM9) → auto pocket → dock testosterone → top pose −10.9 kcal/mol,
+  persisted with engine/box/seed/hashes.
+- **Honest env finding carried through:** the `vina` pip binding has no Windows/
+  cp313 wheel, so the engine is the official executable (pinned by sha256 in
+  `engine_manifest.json`); a missing binary returns a clear 503, never a fake
+  pose. Meeko LGPL-2.1 recorded (B-6).
+- **Tests:** backend **84 passed, 3 skipped** (opt-in live/binary). Frontend
+  `tsc` + `vite build` green.
+- **Commits (local, unpushed):** `7f4b61c` M4-0, `01980b8` M4-1, `0db28ca` M4-2,
+  `3c836eb` M4-3, + M4-4. **Not pushed** — held for Alek's explicit word. ASUS
+  witness steps in `asus-handoff.md` → M4.

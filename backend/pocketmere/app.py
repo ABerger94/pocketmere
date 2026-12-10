@@ -14,7 +14,15 @@ from fastapi.staticfiles import StaticFiles
 
 from . import chem, config, store
 from .disclaimers import NON_CLAIMS
-from .models import HealthOut, ImportRequest, MoleculeOut, PocketRequest, SeedsOut, TargetImportRequest
+from .models import (
+    DockRequest,
+    HealthOut,
+    ImportRequest,
+    MoleculeOut,
+    PocketRequest,
+    SeedsOut,
+    TargetImportRequest,
+)
 from .seeds import seed_names
 from .service import import_molecule
 
@@ -217,6 +225,68 @@ def add_target_pocket(target_id: int, req: PocketRequest) -> dict:
         definition=req.definition, derived_from=req.derived_from or "manual",
     )
     return {"pocket_id": pid}
+
+
+# --------------------------------------------------------------------------- #
+# Docking (M4)
+# --------------------------------------------------------------------------- #
+
+@app.post("/api/targets/{target_id}/dock")
+def dock_ligand(target_id: int, req: DockRequest) -> dict:
+    """Dock a ligand into a stored pocket (CPU; may take tens of seconds).
+
+    A prep/dock failure is returned as a stored run with status != 'ok' (not a
+    500) so the honest failure is visible. A missing engine binary returns 503.
+    """
+    from .docking.engine import DockParams
+    from .docking.service import EngineUnavailable, dock_into_pocket
+
+    if store.get_target(_conn(), target_id) is None:
+        raise HTTPException(status_code=404, detail="Target not found.")
+    params = DockParams(exhaustiveness=req.exhaustiveness, num_modes=req.num_modes,
+                        seed=req.seed, timeout_s=req.timeout_s)
+    try:
+        return dock_into_pocket(
+            _conn(), target_id=target_id, pocket_id=req.pocket_id,
+            ligand_source=req.ligand_source, ligand_ref=req.ligand_ref, params=params,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except EngineUnavailable as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=f"Docking engine not available: {exc}. Install the pinned "
+                   "AutoDock Vina executable (see engine_manifest.json).",
+        )
+
+
+@app.get("/api/targets/{target_id}/docking")
+def list_docking_runs(target_id: int) -> dict:
+    runs = store.docking_runs_for_target(_conn(), target_id)
+    for r in runs:
+        r["poses"] = store.poses_for_run(_conn(), r["id"])
+    return {"runs": runs}
+
+
+@app.get("/api/docking/runs/{run_id}")
+def get_docking_run(run_id: int) -> dict:
+    from .docking.service import load_docking_run
+    try:
+        return load_docking_run(_conn(), run_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Docking run not found.")
+
+
+@app.get("/api/docking/poses/{pose_id}/sdf")
+def docking_pose_sdf(pose_id: int) -> Response:
+    row = _conn().execute("SELECT * FROM docking_poses WHERE id = ?", (pose_id,)).fetchone()
+    if row is None or not row["pose_sdf_path"]:
+        raise HTTPException(status_code=404, detail="Pose SDF not found.")
+    from .docking.service import pose_sdf_path
+    path = pose_sdf_path(dict(row))
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Pose SDF not in local cache.")
+    return Response(content=path.read_bytes(), media_type="chemical/x-mdl-sdfile")
 
 
 # --------------------------------------------------------------------------- #

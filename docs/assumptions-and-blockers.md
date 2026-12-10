@@ -83,12 +83,16 @@ numbers."* Append-only; each item keeps its id for cross-reference.
   2026.9.2` (`py313 win_amd64` wheel) both install on Windows cp313 with no
   compiler. Chemprop is viable on the ASUS.
 
-### A-8 — Docking receptor/ligand prep defaults (M4)
-- Meeko defaults for PDBQT prep; ligand 3D via RDKit ETKDG; **protonation at
-  pH 7.4** (assumed, flagged). Cofactors/metals handled explicitly or the run is
-  flagged (band-reporting). The redocking benchmark measures whether these
+### A-8 — Docking receptor/ligand prep defaults (M4)  ⚠ CORRECTED (M4-2)
+- Meeko defaults for PDBQT prep; ligand 3D via RDKit ETKDG. **Protonation:** the
+  ligand carries its given formal-charge state with explicit Hs added (RDKit
+  `AddHs`) — **not** pKa-based protonation at a target pH (an earlier draft of
+  this assumption said "pH 7.4"; that was aspirational and is corrected here to
+  what the code does). Receptor prep drops incomplete-side-chain residues
+  (`--allow_bad_res`) and picks a single altloc; dropped residues are recorded
+  in the run (`receptor_notes`). The redocking benchmark measures whether these
   defaults actually reproduce known poses, so the assumption is tested, not
-  trusted. See DR-0010/DR-0011.
+  trusted. See DR-0010/DR-0011 and `M4-validation-report.md`.
 
 ### A-9 — Docking engine = Vina **executable**, not the pip binding (M4)
 - Forced, not chosen: the `vina` PyPI package has **no Windows and no cp313

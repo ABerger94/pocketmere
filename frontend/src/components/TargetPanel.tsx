@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { Target, TargetBundle } from "../types";
 import MolstarStructureViewer from "./MolstarStructureViewer";
+import DockingPanel from "./DockingPanel";
 
 function ReviewBadge({ state }: { state: string }) {
   const cls =
@@ -167,6 +168,8 @@ function Detail({ bundle }: { bundle: TargetBundle }) {
           Bioactivity from ChEMBL, shown with its measured type and unit — not a claim of efficacy.
         </p>
       </section>
+
+      <DockingPanel targetId={t.id} pocket={pocket} structure={struct} />
     </div>
   );
 }
