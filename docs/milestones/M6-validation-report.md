@@ -53,3 +53,13 @@ M5 ranking + report.md label checks.
   this container's `NO_PROXY` contains bare IPv6 entries that httpx
   misparses; rerunning with `NO_PROXY=localhost,127.0.0.1` fixed it.
   Not an app bug; recorded so the next seat doesn't re-derive it.
+
+## Addendum 2026-12-11 — DR-0014 support-label correction
+
+The demo's 6 docked analogs each had ADMET predictions and one docking
+run, so the pre-DR-0014 rule labelled them `robust`. That label was
+inflated: ADMET is property evidence, not binding evidence. Under
+DR-0014 they are `moderate` (single adequate run), with property
+coverage reported separately. Demo conclusions (generation → ADMET →
+docking → ranking, labels intact) are unchanged; only the support
+labels were wrong.

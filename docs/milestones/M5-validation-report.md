@@ -70,3 +70,11 @@ attempt counted.
   spans 27 activities; most others are single measurements).
 - Scores are docking scores, not measured binding, and not evidence
   about any candidate in a human (design doc §2).
+
+## Addendum 2026-12-11 — DR-0014 impact: none
+
+External review found support class could be raised by ADMET presence
+(DR-0014). This sanity run stored no ADMET predictions, so no
+candidate's class or rank depended on the flawed branch. AUC 0.833 and
+the recorded medians stand exactly as measured; nothing re-run, nothing
+rewritten.

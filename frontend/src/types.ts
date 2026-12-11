@@ -256,6 +256,13 @@ export interface RankingCandidate {
   n_successful_runs: number;
   failed_runs: { run_id: number; status: string; status_detail: string | null }[];
   admet_status: string;
+  property_coverage: {
+    status: "complete" | "partial" | "missing";
+    endpoints_present: string[];
+    endpoints_missing: string[];
+    n_present: number;
+    n_total: number;
+  };
   admet: {
     endpoint: string;
     value: number | null;

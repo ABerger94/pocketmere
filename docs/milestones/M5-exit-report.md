@@ -60,3 +60,11 @@ unpushed — push/PR/install on Alek's word)
 - Batch docking/screening and ligand-efficiency normalization are
   future scope (M6-adjacent), not silently included.
 - Nothing pushed or merged; branch held for Alek's review.
+
+## Addendum 2026-12-11 (post-merge)
+
+Merged to `main` via PR #5 (merge `20e3872`), installed on the ASUS, and
+witnessed by Alek 2026-12-11 ("It worked"). The "nothing pushed or
+merged" line above was true when written. A support-class flaw found by
+external review the same day is fixed under DR-0014; the sanity result
+is unaffected (see M5-validation-report addendum).

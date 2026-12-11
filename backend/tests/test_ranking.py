@@ -144,3 +144,59 @@ def test_ranking_api_and_report_endpoint(client):
     assert disclaimers.find_unnegated_claims(res.text) == []
     assert client.get("/api/targets/9999/ranking").status_code == 404
     assert client.get("/api/targets/9999/report.md").status_code == 404
+
+
+def _add_admet(conn, mol_id, endpoints):
+    run_id = store.add_run(conn, kind="admet", params={}, molecule_id=mol_id)
+    for ep in endpoints:
+        store.add_prediction(conn, run_id, mol_id, {
+            "endpoint": ep, "value": 0.1, "unit": "test",
+            "model_name": "baseline-rf", "model_version": "test",
+            "uncertainty": 0.05, "uncertainty_kind": "tree_variance",
+        })
+
+
+def test_admet_does_not_raise_binding_support(tmp_db):
+    """DR-0014 regression: 1 ok run + full ADMET is moderate, not robust."""
+    from pocketmere.service import import_molecule
+
+    tid, sid, pid = _target(tmp_db)
+    mol = import_molecule(tmp_db, "smiles", "CCO", "ethanol")
+    _add_admet(tmp_db, mol["id"], ["solubility", "caco2", "herg", "ames"])
+    _dock(tmp_db, tid, sid, pid, mol["canonical_smiles"], [-9.0, -8.5])
+    cand = ranking.rank_candidates(tmp_db, tid)["candidates"][0]
+    assert cand["support_class"] == "moderate"
+    assert cand["property_coverage"]["status"] == "complete"
+    assert cand["property_coverage"]["n_present"] == 4
+
+
+def test_replicated_docking_is_robust_without_admet(tmp_db):
+    tid, sid, pid = _target(tmp_db)
+    _dock(tmp_db, tid, sid, pid, "CCO", [-9.0, -8.5])
+    _dock(tmp_db, tid, sid, pid, "CCO", [-8.8, -8.4])
+    cand = ranking.rank_candidates(tmp_db, tid)["candidates"][0]
+    assert cand["support_class"] == "robust"
+    assert cand["property_coverage"]["status"] == "missing"
+    assert cand["property_coverage"]["endpoints_missing"] == [
+        "solubility", "caco2", "herg", "ames"]
+
+
+def test_property_coverage_partial_and_ordering_unaffected(tmp_db):
+    """ADMET completeness must not reorder candidates (DR-0014)."""
+    from pocketmere.service import import_molecule
+
+    tid, sid, pid = _target(tmp_db)
+    # Worse affinity but full ADMET vs better affinity, no ADMET; same class.
+    mol = import_molecule(tmp_db, "smiles", "CCC", "propane")
+    _add_admet(tmp_db, mol["id"], ["herg"])
+    _dock(tmp_db, tid, sid, pid, mol["canonical_smiles"], [-8.0, -7.9])
+    _dock(tmp_db, tid, sid, pid, "CCO", [-10.0, -9.9])
+    data = ranking.rank_candidates(tmp_db, tid)
+    assert [c["label"] for c in data["candidates"]] == ["CCO", "propane"]
+    partial = data["candidates"][1]
+    assert partial["support_class"] == "moderate"
+    assert partial["property_coverage"]["status"] == "partial"
+    assert partial["property_coverage"]["endpoints_present"] == ["herg"]
+    md = ranking.render_report(tmp_db, tid)
+    assert "property coverage: partial" in md
+    assert disclaimers.find_unnegated_claims(md) == []

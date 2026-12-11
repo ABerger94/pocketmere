@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import stat
+import sys
 
 import pytest
 from rdkit import Chem
@@ -104,14 +105,24 @@ def test_reinvent4_absent_reports_plainly(monkeypatch):
 
 
 def test_reinvent4_fake_executable_contract(tmp_path, monkeypatch):
-    fake = tmp_path / "reinvent"
-    fake.write_text(
-        "#!/bin/sh\n"
-        "# fake REINVENT4: write a sampling CSV next to the config's output_file\n"
-        "out=$(grep output_file \"$1\" | cut -d'\"' -f2)\n"
-        "printf 'SMILES,Score\\nCCO,0.5\\nnot-valid,0.1\\nCCO,0.4\\nCCC,0.3\\n' > \"$out\"\n"
+    # Cross-platform fake: a Python script doing the same job as the old
+    # /bin/sh version (which Windows cannot execute — ASUS failure
+    # 2026-12-11). On Windows a .bat wrapper invokes the interpreter,
+    # since CreateProcess cannot run a bare script path.
+    script = tmp_path / "fake_reinvent.py"
+    script.write_text(
+        "import re, sys\n"
+        "cfg = open(sys.argv[1]).read()\n"
+        "out = re.search(r'output_file\\s*=\\s*\"(.*?)\"', cfg).group(1)\n"
+        "open(out, 'w').write('SMILES,Score\\nCCO,0.5\\nnot-valid,0.1\\nCCO,0.4\\nCCC,0.3\\n')\n"
     )
-    fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
+    if sys.platform == "win32":
+        fake = tmp_path / "reinvent.bat"
+        fake.write_text(f'@"{sys.executable}" "{script}" %*\r\n')
+    else:
+        fake = tmp_path / "reinvent"
+        fake.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{script}" "$@"\n')
+        fake.chmod(fake.stat().st_mode | stat.S_IEXEC)
     model = tmp_path / "prior.model"
     model.write_bytes(b"fake")
     monkeypatch.setenv("POCKETMERE_REINVENT4", str(fake))

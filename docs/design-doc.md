@@ -1,6 +1,6 @@
 # Pocketmere — Molecular Modeling Application — Design Document
 
-**Status:** Design ruled by Alek, 2026-12-10 (all four §11 decisions closed). Nothing is built; M1 starts only on Alek's explicit go-ahead.
+**Status:** Design ruled by Alek, 2026-12-10 (all four §11 decisions closed). **All six milestones (M1–M6) implemented and merged to `main` 2026-12-11 (`8cca6f5`), installed and witnessed on the ASUS the same day.** Spec body below is the original design, preserved as written; implementation deltas live in `docs/decisions/` (DR-0001…DR-0014) and `docs/milestones/`.
 **Name:** **Pocketmere** (Alek's pick, 2026-12-10, from an availability-checked batch — see `molecular-app-name-ledger.md`; search-level checks only, not legal clearance). Binding pocket + mere.
 **Ruling (Alek, 2026-12-10): standalone application, separate from Vitalis** — own repo, own project folder on E: (`E:\pocketmere\`), shared governance patterns only.
 **Author:** Milk, at Alek's direction. Intended builder: Claude, under the execution protocol in §10.

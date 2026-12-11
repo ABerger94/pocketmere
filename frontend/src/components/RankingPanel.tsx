@@ -75,7 +75,8 @@ export default function RankingPanel({ targetId }: { targetId: number }) {
               <tr>
                 <th className="py-1 pr-2">#</th>
                 <th className="pr-2">Candidate</th>
-                <th className="pr-2">Support</th>
+                <th className="pr-2">Binding support</th>
+                <th className="pr-2">Property coverage</th>
                 <th className="pr-2">Best affinity</th>
                 <th className="pr-2">Uncertainty</th>
                 <th className="pr-2">Adjusted</th>
@@ -111,6 +112,12 @@ export default function RankingPanel({ targetId }: { targetId: number }) {
                   <td className="py-1.5 pr-2">
                     <span className={`rounded px-1.5 py-0.5 ${SUPPORT_CLS[c.support_class]}`}>
                       {c.support_class}
+                    </span>
+                  </td>
+                  <td className="py-1.5 pr-2 text-slate-600">
+                    {c.property_coverage.status}{" "}
+                    <span className="text-[10px] text-slate-400">
+                      ({c.property_coverage.n_present}/{c.property_coverage.n_total} ADMET)
                     </span>
                   </td>
                   <td className="py-1.5 pr-2 font-mono text-slate-700">

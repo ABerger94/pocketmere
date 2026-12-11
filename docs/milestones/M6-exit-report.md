@@ -92,3 +92,14 @@ codes. Schema-version assertions updated v3→v4.
   explore new scaffolds; REINVENT4 needs hardware/model files that do
   not exist here yet. Every number carries provenance and uncertainty;
   nothing in the app claims a compound works.
+
+## Addendum 2026-12-11 (post-merge)
+
+PR #5 (M5) and PR #6 (M6) both merged to `main` at Alek's direction
+(merges `20e3872`, `8cca6f5`), installed on the ASUS, and witnessed by
+Alek 2026-12-11 ("It worked") — M1–M6 exit gates closed on hardware.
+One ASUS test failure that day (`test_reinvent4_fake_executable_contract`,
+/bin/sh fake not executable on Windows) is fixed cross-platform on
+`milk/ranking-evidence-fix`. DR-0014 also corrects the demo candidates'
+support labels from `robust` to `moderate` (see M6-validation-report
+addendum).

@@ -269,3 +269,12 @@ PocketmereServe task), then:
 If generation runs, badges show, and the docked analog appears in the
 shortlist still labelled, **M6 is witnessed on the ASUS** and the
 M1–M6 exit gates are all closed on hardware.
+
+## Post-M6 status (2026-12-11)
+
+M5+M6 merged to `main` (`8cca6f5`), installed on the ASUS, witnessed by
+Alek ("It worked"). Pending: `milk/ranking-evidence-fix` (DR-0014
+ranking evidence separation + docs) — after Alek's merge word, pull,
+rebuild frontend, restart `PocketmereServe`, confirm the shortlist shows
+separate Binding support / Property coverage columns and testosterone
+stays `moderate`.
