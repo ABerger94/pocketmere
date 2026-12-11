@@ -41,6 +41,67 @@ export interface Molecule {
   descriptors: DescriptorItem[];
   flags: Flags;
   created: boolean;
+  is_model_output?: boolean;
+  generation?: GenerationOrigin | null;
+}
+
+export interface GenerationOrigin {
+  candidate_id: number;
+  run_id: number;
+  transformation: string;
+  parent_smiles: string;
+  similarity_to_seed: number | null;
+  is_novel_vs_library: boolean;
+  generator_name: string;
+  generator_version: string;
+  generator_tier: string;
+  method_label: string;
+  seed: number;
+  is_model_output: boolean;
+}
+
+export interface GeneratorInfo {
+  name: string;
+  version: string;
+  tier: string;
+  method: string;
+  available: boolean;
+  reason: string | null;
+}
+
+export interface GenerationCandidate {
+  id: number;
+  run_id: number;
+  molecule_id: number;
+  rank_in_run: number;
+  transformation: string;
+  parent_smiles: string;
+  similarity_to_seed: number | null;
+  is_novel_vs_library: boolean;
+  is_model_output: boolean;
+  canonical_smiles: string;
+  formula: string;
+  molecule_name: string | null;
+  molecule_source_label: string;
+}
+
+export interface GenerationRun {
+  id: number;
+  generator_name: string;
+  generator_version: string;
+  generator_tier: string;
+  method_label: string;
+  seed_smiles: string;
+  seed: number;
+  status: string;
+  status_detail: string | null;
+  requested_count: number;
+  produced_count: number;
+  pool_size: number | null;
+  rejected: Record<string, number>;
+  elapsed_s: number | null;
+  is_model_output: boolean;
+  candidates: GenerationCandidate[];
 }
 
 export interface AdmetPrediction {
@@ -213,6 +274,8 @@ export interface RankingCandidate {
   } | null;
   explanation: string | null;
   review_state: string;
+  is_model_output?: boolean;
+  generation?: GenerationOrigin | null;
 }
 
 export interface RankingResult {

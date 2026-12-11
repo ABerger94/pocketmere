@@ -2,6 +2,8 @@ import type {
   AdmetBackendsInfo,
   AdmetResult,
   DockingRun,
+  GenerationRun,
+  GeneratorInfo,
   Health,
   Molecule,
   RankingResult,
@@ -100,4 +102,21 @@ export const api = {
     fetch(`/api/targets/${targetId}/ranking`).then(jsonOrThrow),
 
   reportUrl: (targetId: number) => `/api/targets/${targetId}/report.md`,
+
+  generationGenerators: (): Promise<{ generators: GeneratorInfo[]; note: string }> =>
+    fetch("/api/generation/generators").then(jsonOrThrow),
+
+  createGenerationRun: (body: {
+    generator: string;
+    seed_smiles?: string;
+    seed_molecule_id?: number;
+    count?: number;
+    seed?: number;
+    time_budget_s?: number;
+  }): Promise<GenerationRun> =>
+    fetch("/api/generation/runs", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }).then(jsonOrThrow),
 };

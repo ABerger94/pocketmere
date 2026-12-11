@@ -119,6 +119,15 @@ export default function App() {
                   {current.name ?? current.formula}
                 </h2>
                 <p className="break-all font-mono text-xs text-slate-500">{current.canonical_smiles}</p>
+                {current.is_model_output && current.generation && (
+                  <p className="mt-1">
+                    <span className="rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">
+                      model output · {current.generation.generator_name}{" "}
+                      {current.generation.generator_version} · run{" "}
+                      {current.generation.run_id} · {current.generation.transformation}
+                    </span>
+                  </p>
+                )}
                 <p className="text-xs text-slate-400">
                   {current.formula}
                   {current.inchikey ? ` · ${current.inchikey}` : ""} · source: {current.source_label}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api";
 import type { RankingCandidate, RankingResult } from "../types";
+import { ModelOutputBadge } from "./GenerationPanel";
 
 const SUPPORT_CLS: Record<RankingCandidate["support_class"], string> = {
   measured: "bg-emerald-50 text-emerald-700",
@@ -87,6 +88,13 @@ export default function RankingPanel({ targetId }: { targetId: number }) {
                   <td className="py-1.5 pr-2 text-slate-500">{c.rank ?? "—"}</td>
                   <td className="max-w-[14rem] py-1.5 pr-2">
                     <span className="break-all font-medium text-slate-700">{c.label}</span>
+                    {c.is_model_output && c.generation && (
+                      <span className="mt-0.5 block">
+                        <ModelOutputBadge
+                          label={`model output · ${c.generation.generator_name} run ${c.generation.run_id}`}
+                        />
+                      </span>
+                    )}
                     <span className="block text-[10px] text-slate-400">
                       {c.n_successful_runs}/{c.n_runs} runs ok
                       {c.engine ? ` · ${c.engine}` : ""}

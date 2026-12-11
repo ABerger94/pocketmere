@@ -17,7 +17,7 @@ from typing import Any
 from . import config
 from . import provenance
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta (
@@ -191,6 +191,48 @@ CREATE TABLE IF NOT EXISTS docking_poses (
     FOREIGN KEY(run_id) REFERENCES docking_runs(id)
 );
 CREATE INDEX IF NOT EXISTS ix_poses_run ON docking_poses(run_id);
+
+-- M6 (generation), schema v4. Generated candidates are permanently labelled
+-- model output (DR-0013): the candidate row carries generator + seed +
+-- parameters + parent, so the label survives molecule dedupe.
+CREATE TABLE IF NOT EXISTS generation_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    generator_name TEXT NOT NULL,    -- 'analog-enumerator' | 'reinvent4'
+    generator_version TEXT NOT NULL,
+    generator_tier TEXT NOT NULL,    -- 'L' | 'P'
+    method_label TEXT NOT NULL,
+    seed_smiles TEXT NOT NULL,
+    seed_molecule_id INTEGER,
+    seed INTEGER NOT NULL,
+    params_json TEXT NOT NULL,
+    status TEXT NOT NULL,            -- 'ok'|'partial_budget'|'empty'|'error'
+    status_detail TEXT,
+    requested_count INTEGER NOT NULL,
+    produced_count INTEGER NOT NULL DEFAULT 0,
+    pool_size INTEGER,
+    rejected_json TEXT NOT NULL DEFAULT '{}',
+    elapsed_s REAL,
+    review_state TEXT NOT NULL DEFAULT 'unreviewed',
+    FOREIGN KEY(seed_molecule_id) REFERENCES molecules(id)
+);
+
+CREATE TABLE IF NOT EXISTS generation_candidates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    created_at TEXT NOT NULL,
+    run_id INTEGER NOT NULL,
+    molecule_id INTEGER NOT NULL,
+    rank_in_run INTEGER NOT NULL,
+    transformation TEXT NOT NULL,
+    parent_smiles TEXT NOT NULL,
+    similarity_to_seed REAL,
+    is_novel_vs_library INTEGER NOT NULL DEFAULT 1,
+    model_output INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY(run_id) REFERENCES generation_runs(id),
+    FOREIGN KEY(molecule_id) REFERENCES molecules(id)
+);
+CREATE INDEX IF NOT EXISTS ix_gen_candidates_run ON generation_candidates(run_id);
+CREATE INDEX IF NOT EXISTS ix_gen_candidates_molecule ON generation_candidates(molecule_id);
 """
 
 
@@ -354,14 +396,27 @@ def upsert_molecule(
 
 def get_molecule(conn: sqlite3.Connection, molecule_id: int) -> dict[str, Any] | None:
     row = conn.execute("SELECT * FROM molecules WHERE id = ?", (molecule_id,)).fetchone()
-    return _molecule_row_to_dict(row) if row else None
+    if row is None:
+        return None
+    d = _molecule_row_to_dict(row)
+    origin = generation_origin_for_molecule(conn, molecule_id)
+    d["is_model_output"] = origin is not None
+    d["generation"] = origin
+    return d
 
 
 def list_molecules(conn: sqlite3.Connection, limit: int = 200) -> list[dict[str, Any]]:
     rows = conn.execute(
         "SELECT * FROM molecules ORDER BY id DESC LIMIT ?", (limit,)
     ).fetchall()
-    return [_molecule_row_to_dict(r) for r in rows]
+    out = []
+    for r in rows:
+        d = _molecule_row_to_dict(r)
+        origin = generation_origin_for_molecule(conn, d["id"])
+        d["is_model_output"] = origin is not None
+        d["generation"] = origin
+        out.append(d)
+    return out
 
 
 def predictions_for_molecule(
@@ -700,3 +755,155 @@ def poses_for_run(conn: sqlite3.Connection, run_id: int) -> list[dict[str, Any]]
         "SELECT * FROM docking_poses WHERE run_id = ? ORDER BY mode_rank", (run_id,)
     ).fetchall()
     return [dict(r) for r in rows]
+
+
+# --------------------------------------------------------------------------- #
+# Generation (M6, schema v4, DR-0013)
+# --------------------------------------------------------------------------- #
+
+def create_generation_run(
+    conn: sqlite3.Connection,
+    *,
+    generator_name: str,
+    generator_version: str,
+    generator_tier: str,
+    method_label: str,
+    seed_smiles: str,
+    seed_molecule_id: int | None,
+    seed: int,
+    params: dict[str, Any],
+    status: str,
+    status_detail: str | None,
+    requested_count: int,
+    pool_size: int | None,
+    rejected: dict[str, int],
+    elapsed_s: float | None,
+) -> int:
+    cur = conn.execute(
+        "INSERT INTO generation_runs(created_at, generator_name, generator_version, "
+        "generator_tier, method_label, seed_smiles, seed_molecule_id, seed, params_json, "
+        "status, status_detail, requested_count, pool_size, rejected_json, elapsed_s) "
+        "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        (_now(), generator_name, generator_version, generator_tier, method_label,
+         seed_smiles, seed_molecule_id, seed, json.dumps(params), status,
+         status_detail, requested_count, pool_size, json.dumps(rejected), elapsed_s),
+    )
+    conn.commit()
+    run_id = int(cur.lastrowid)
+    record_provenance(
+        conn, "generation_run", run_id, "generate", None,
+        {"generator": f"{generator_name} {generator_version}", "tier": generator_tier,
+         "seed": seed, "status": status, "seed_smiles": seed_smiles},
+    )
+    return run_id
+
+
+def add_generation_candidate(
+    conn: sqlite3.Connection,
+    run_id: int,
+    *,
+    molecule_id: int,
+    rank_in_run: int,
+    transformation: str,
+    parent_smiles: str,
+    similarity_to_seed: float | None,
+    is_novel_vs_library: bool,
+) -> int:
+    cur = conn.execute(
+        "INSERT INTO generation_candidates(created_at, run_id, molecule_id, rank_in_run, "
+        "transformation, parent_smiles, similarity_to_seed, is_novel_vs_library, model_output) "
+        "VALUES(?,?,?,?,?,?,?,?,1)",
+        (_now(), run_id, molecule_id, rank_in_run, transformation, parent_smiles,
+         similarity_to_seed, 1 if is_novel_vs_library else 0),
+    )
+    conn.commit()
+    conn.execute(
+        "UPDATE generation_runs SET produced_count = produced_count + 1 WHERE id = ?",
+        (run_id,),
+    )
+    conn.commit()
+    return int(cur.lastrowid)
+
+
+def _generation_run_row_to_dict(row: sqlite3.Row) -> dict[str, Any]:
+    d = dict(row)
+    d["params"] = json.loads(d.pop("params_json"))
+    d["rejected"] = json.loads(d.pop("rejected_json") or "{}")
+    d["is_model_output"] = True
+    return d
+
+
+def get_generation_run(conn: sqlite3.Connection, run_id: int) -> dict[str, Any] | None:
+    row = conn.execute("SELECT * FROM generation_runs WHERE id = ?", (run_id,)).fetchone()
+    return _generation_run_row_to_dict(row) if row else None
+
+
+def list_generation_runs(conn: sqlite3.Connection, limit: int = 50) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT * FROM generation_runs ORDER BY id DESC LIMIT ?", (limit,)
+    ).fetchall()
+    return [_generation_run_row_to_dict(r) for r in rows]
+
+
+def generation_candidates_for_run(conn: sqlite3.Connection, run_id: int) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        "SELECT gc.*, m.canonical_smiles, m.formula, m.name AS molecule_name, "
+        "m.source_label AS molecule_source_label "
+        "FROM generation_candidates gc JOIN molecules m ON gc.molecule_id = m.id "
+        "WHERE gc.run_id = ? ORDER BY gc.rank_in_run",
+        (run_id,),
+    ).fetchall()
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["is_model_output"] = bool(d.pop("model_output"))
+        d["is_novel_vs_library"] = bool(d["is_novel_vs_library"])
+        out.append(d)
+    return out
+
+
+def generation_origin_for_molecule(
+    conn: sqlite3.Connection, molecule_id: int
+) -> dict[str, Any] | None:
+    """Model-output provenance for a molecule, if it was ever generated.
+
+    The candidate row is the label of record (DR-0013): it survives
+    molecule dedupe, so a generated structure that already existed in
+    the library still reports its generation origin.
+    """
+    row = conn.execute(
+        "SELECT gc.id AS candidate_id, gc.run_id, gc.transformation, "
+        "gc.parent_smiles, gc.similarity_to_seed, gc.is_novel_vs_library, "
+        "gr.generator_name, gr.generator_version, gr.generator_tier, "
+        "gr.method_label, gr.seed, gr.created_at AS run_created_at "
+        "FROM generation_candidates gc "
+        "JOIN generation_runs gr ON gc.run_id = gr.id "
+        "WHERE gc.molecule_id = ? ORDER BY gc.id DESC LIMIT 1",
+        (molecule_id,),
+    ).fetchone()
+    if row is None:
+        return None
+    d = dict(row)
+    d["is_model_output"] = True
+    d["is_novel_vs_library"] = bool(d["is_novel_vs_library"])
+    return d
+
+
+def poses_for_runs(
+    conn: sqlite3.Connection, run_ids: list[int]
+) -> dict[int, list[dict[str, Any]]]:
+    """Poses for many docking runs in ONE query (M6 hardening: kills the
+    per-run N+1 in ranking / docking list)."""
+    if not run_ids:
+        return {}
+    placeholders = ",".join("?" for _ in run_ids)
+    rows = conn.execute(
+        f"SELECT * FROM docking_poses WHERE run_id IN ({placeholders}) "
+        "ORDER BY run_id, mode_rank",
+        run_ids,
+    ).fetchall()
+    out: dict[int, list[dict[str, Any]]] = {rid: [] for rid in run_ids}
+    for r in rows:
+        d = dict(r)
+        out[d["run_id"]].append(d)
+    return out

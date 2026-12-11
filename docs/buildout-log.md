@@ -324,3 +324,31 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
   artifact). Frontend tsc + vite build green.
 - **Not pushed** — held for Alek's explicit word. ASUS witness steps in
   `asus-handoff.md` → M5.
+
+## 2026-12-11 — M6 (Generation + hardening) code complete; demo passed, ASUS-pending
+
+- **Order:** Alek, "Build M6" (12:25 EST). Branch `milk/m6-generation`
+  stacked on `milk/m5-ranking-reports`, local and unpushed. Docs-first:
+  `M6-plan.md` + DR-0013 committed before code.
+- **Tier L generator:** `analog-enumerator 1.0.0` — RDKit single-site
+  MMP-style analog enumeration around a seed, explicitly not de novo
+  AI generation. Budgets (count ≤100, time ≤120 s), seeded
+  reproducibility, validity filters, InChIKey dedupe, novelty vs
+  library, similarity-to-seed descriptive only.
+- **REINVENT4 Tier P:** interface only — TOML config writer, subprocess
+  contract with timeout, capped CSV parser, provenance. Absent ⇒ 503
+  plainly, never faked. Not installed here or on the ASUS.
+- **Labels:** schema v4 generation tables, `model_output=1`, label
+  survives dedupe and propagates through API, UI badges, ranking, and
+  report.md. Language rule green.
+- **Hardening:** batched pose queries, generation input caps/budgets,
+  64 MB disk floor, status taxonomy, invalid-seed/empty handling.
+- **Demo PASSED** (`tools/run_m6_demo.py`): finasteride seed → 12
+  analogs (pool 27, 0.05 s) → ADMET 12/12 → 6 docked into
+  CHEMBL1856/7BW1 ok (−11.05…−11.63 kcal/mol) → ranking all labelled
+  model output. Caveats in `M6-validation-report.md` (seed's own
+  pocket; plumbing validation, not discovery).
+- **Tests:** backend 101 passed, 4 skipped; frontend tsc + vite build
+  green.
+- **Not pushed** — held for Alek's explicit word (stacked on PR #5).
+  ASUS witness steps in `asus-handoff.md` → M6.

@@ -242,3 +242,30 @@ No new dependencies. After pulling the M5 branch and restarting
 
 If the shortlist renders with components shown individually and the
 report downloads, **M5 is witnessed on the ASUS**.
+
+---
+
+## M6 — Generation + hardening (witness)
+
+No new dependencies (REINVENT4 stays absent and says so). After M5 is
+merged, pull the M6 branch, restart (`pocketmere serve` / the
+PocketmereServe task), then:
+
+1. Open **Targets**, open 5α-reductase 2 (CHEMBL1856). The
+   **Generation** panel should list two generators: the local analog
+   enumerator (Tier L, available) and REINVENT4 (Tier P, unavailable
+   with the reason shown — that plain "unavailable" is correct).
+2. Leave the default finasteride seed SMILES, count 12, and click
+   **Generate**. Expect ~12 analogs in well under a second, each with
+   a violet **model output** badge, its transformation, and similarity
+   to the seed.
+3. On one candidate click **ADMET**, then **Dock** — it docks into the
+   7BW1 pocket (tens of seconds on the ASUS CPU), and the **Ranked
+   shortlist** below should include it with the model-output badge
+   intact.
+4. Download the report (.md): the generated candidate is marked as
+   model output in the table and the methods note.
+
+If generation runs, badges show, and the docked analog appears in the
+shortlist still labelled, **M6 is witnessed on the ASUS** and the
+M1–M6 exit gates are all closed on hardware.
