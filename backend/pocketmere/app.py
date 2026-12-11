@@ -290,6 +290,33 @@ def docking_pose_sdf(pose_id: int) -> Response:
 
 
 # --------------------------------------------------------------------------- #
+# Ranking + reports (M5, DR-0012)
+# --------------------------------------------------------------------------- #
+
+@app.get("/api/targets/{target_id}/ranking")
+def target_ranking(target_id: int) -> dict:
+    from .ranking import rank_candidates
+    try:
+        return rank_candidates(_conn(), target_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Target not found.")
+
+
+@app.get("/api/targets/{target_id}/report.md")
+def target_report(target_id: int) -> Response:
+    from .ranking import render_report
+    try:
+        md = render_report(_conn(), target_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Target not found.")
+    return Response(
+        content=md,
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="pocketmere-target-{target_id}-report.md"'},
+    )
+
+
+# --------------------------------------------------------------------------- #
 # Static frontend (served only if built). Mounted last so /api wins.
 # --------------------------------------------------------------------------- #
 _FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
