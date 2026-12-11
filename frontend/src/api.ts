@@ -4,6 +4,7 @@ import type {
   DockingRun,
   Health,
   Molecule,
+  RankingResult,
   Target,
   TargetBundle,
 } from "./types";
@@ -94,4 +95,9 @@ export const api = {
     fetch(`/api/targets/${targetId}/docking`).then(jsonOrThrow),
 
   poseSdfUrl: (poseId: number) => `/api/docking/poses/${poseId}/sdf`,
+
+  ranking: (targetId: number): Promise<RankingResult> =>
+    fetch(`/api/targets/${targetId}/ranking`).then(jsonOrThrow),
+
+  reportUrl: (targetId: number) => `/api/targets/${targetId}/report.md`,
 };

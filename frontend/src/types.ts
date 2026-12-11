@@ -168,3 +168,58 @@ export interface Health {
   disk_free_gb: number;
   disclaimer: string;
 }
+
+export interface RankingFlag {
+  kind: string;
+  detail: string;
+  value: number | null;
+  threshold: number | null;
+}
+
+export interface RankingCandidate {
+  rank: number | null;
+  candidate_key: string;
+  label: string;
+  smiles: string | null;
+  molecule_id: number | null;
+  support_class: "measured" | "robust" | "moderate" | "thin" | "unranked";
+  best_affinity_kcal_mol: number | null;
+  uncertainty_kcal_mol: number | null;
+  adjusted_affinity_kcal_mol: number | null;
+  pose_spread_kcal_mol?: number;
+  replicate_spread_kcal_mol?: number | null;
+  replicate_note?: string | null;
+  engine?: string;
+  best_run_id?: number;
+  n_runs: number;
+  n_successful_runs: number;
+  failed_runs: { run_id: number; status: string; status_detail: string | null }[];
+  admet_status: string;
+  admet: {
+    endpoint: string;
+    value: number | null;
+    unit: string;
+    model_name: string;
+    model_version: string;
+    uncertainty: number | null;
+  }[];
+  flags: RankingFlag[];
+  measured_activity: {
+    activity_type: string | null;
+    activity_value: number | null;
+    activity_unit: string | null;
+    chembl_molecule_id: string | null;
+    assay_chembl_id: string | null;
+  } | null;
+  explanation: string | null;
+  review_state: string;
+}
+
+export interface RankingResult {
+  target: Target;
+  generated_at: string;
+  code_version: string;
+  method: string;
+  candidates: RankingCandidate[];
+  disclaimer: string;
+}

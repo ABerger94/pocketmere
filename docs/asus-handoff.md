@@ -220,3 +220,25 @@ If a dock returns **ok** with poses and the Mol\* overlay renders, **M4
 criterion 5 is closed** and the M4 exit gate is met on the ASUS. If the engine
 isn't installed the app says so plainly (503) rather than inventing a result —
 that's expected until step "get the Vina engine" is done.
+
+---
+
+## M5 — Ranking + reports (witness)
+
+No new dependencies. After pulling the M5 branch and restarting
+(`pocketmere serve` / the PocketmereServe task):
+
+1. Open **Targets**, open 5α-reductase 2 (CHEMBL1856). Below the
+   Docking panel, the **Ranked shortlist** table should list every
+   ligand you have docked (testosterone included) with support class,
+   best affinity, uncertainty, adjusted affinity, flags, and ordering
+   notes where a better raw score was demoted.
+2. Dock one or two more ligands (e.g. finasteride SMILES from the
+   known-ligands table) and hit **Refresh** — the shortlist reorders
+   and any demotion explains itself in the row.
+3. Click **Download report (.md)** and open the file: methods,
+   candidate table + detail, unranked list if any, and the non-claims
+   section verbatim.
+
+If the shortlist renders with components shown individually and the
+report downloads, **M5 is witnessed on the ASUS**.

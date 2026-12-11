@@ -295,3 +295,32 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
 - **Commits (local, unpushed):** `7f4b61c` M4-0, `01980b8` M4-1, `0db28ca` M4-2,
   `3c836eb` M4-3, + M4-4. **Not pushed** — held for Alek's explicit word. ASUS
   witness steps in `asus-handoff.md` → M4.
+
+## 2026-12-11 — M5 (Ranking + reports) code complete; sanity check passed, ASUS-pending
+
+- **Builder change:** Alek's Claude Code subscription ended; Milk built M5
+  on his order ("Work on M5"), branch `milk/m5-ranking-reports`, local and
+  unpushed. Docs-first: `M5-plan.md` + DR-0012 (ranking model, frozen
+  sanity-check method) committed before code.
+- **Ranking per §3.4:** candidates grouped from docking runs; best
+  affinity, uncertainty (pose + replicate spread heuristic), support
+  class (measured/robust/moderate/thin/unranked), measured activity,
+  ADMET (or missing-evidence), adverse flags — all individual, no
+  composite. Ordering: support class, then uncertainty-adjusted
+  affinity; demotions carry written explanations. Unranked candidates
+  listed with failure reasons, no invented scores.
+- **API + UI:** `GET /api/targets/{id}/ranking`,
+  `GET /api/targets/{id}/report.md` (methods, uncertainties, §2
+  non-claims verbatim; language-rule test green); RankingPanel in the
+  target detail with report download.
+- **Sanity check PASSED (frozen DR-0012 method):** CHEMBL1856 actives
+  vs inactives (6+6, median pChEMBL ≥7.5 / ≤5.5, first by ChEMBL id),
+  docked into 7BW1 with Vina 1.2.5: 12/12 ok, median best affinity
+  −11.57 vs −9.88 kcal/mol, ROC AUC 0.833 (criteria met). Caveats in
+  `M5-validation-report.md`: visible size bias, n=12, covalent/cofactor
+  context.
+- **Tests:** backend 87 passed, 4 skipped (basetemp on disk; tmpfs
+  basetemp trips the §4 disk guard in 4 ml tests — environment
+  artifact). Frontend tsc + vite build green.
+- **Not pushed** — held for Alek's explicit word. ASUS witness steps in
+  `asus-handoff.md` → M5.

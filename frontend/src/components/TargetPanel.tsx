@@ -3,6 +3,7 @@ import { api } from "../api";
 import type { Target, TargetBundle } from "../types";
 import MolstarStructureViewer from "./MolstarStructureViewer";
 import DockingPanel from "./DockingPanel";
+import RankingPanel from "./RankingPanel";
 
 function ReviewBadge({ state }: { state: string }) {
   const cls =
@@ -170,6 +171,7 @@ function Detail({ bundle }: { bundle: TargetBundle }) {
       </section>
 
       <DockingPanel targetId={t.id} pocket={pocket} structure={struct} />
+      <RankingPanel targetId={t.id} />
     </div>
   );
 }

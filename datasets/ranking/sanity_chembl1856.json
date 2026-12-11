@@ -1,0 +1,96 @@
+{
+  "description": "Pocketmere M5 sanity set (DR-0012 frozen method): ChEMBL IC50 activities for CHEMBL1856, deduped by molecule (median pChEMBL), actives >=7.5, inactives <=5.5, sorted by numeric ChEMBL id, first 6 each.",
+  "frozen_date": "2026-12-11",
+  "target_chembl_id": "CHEMBL1856",
+  "source": "https://www.ebi.ac.uk/chembl/api/data/activity.json?target_chembl_id=CHEMBL1856&standard_type=IC50",
+  "n_activities_fetched": 591,
+  "n_molecules_with_pchembl": 335,
+  "actives": [
+    {
+      "chembl_molecule_id": "CHEMBL710",
+      "smiles": "CC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+      "median_pchembl": 8.3,
+      "n_activities": 27,
+      "pref_name": "FINASTERIDE"
+    },
+    {
+      "chembl_molecule_id": "CHEMBL14575",
+      "smiles": "C[C@]12CC[C@H]3[C@@H](CC[C@H]4CC(=O)CCN43)[C@@H]1CCC2=O",
+      "median_pchembl": 8.54,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL17206",
+      "smiles": "CCCCCCCN(C=O)[C@H]1CCC2C3CC[C@H]4N(C)C(=O)CC[C@]4(C)C3CC[C@@]21C",
+      "median_pchembl": 7.85,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL24088",
+      "smiles": "C[C@]12CCC(=O)C=C1NCC1C2CC[C@@]2(C)C1CC[C@@H]2C(=O)NC(c1ccccc1)c1ccccc1",
+      "median_pchembl": 10.05,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL24191",
+      "smiles": "C[C@]12C=CC(=O)NC1CCC1C2CC[C@@]2(C)C1CC[C@@H]2C(=O)N(c1ccccc1)c1ccccc1",
+      "median_pchembl": 7.6,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL24291",
+      "smiles": "C[C@]12CCC(=O)C=C1NCC1C2CC[C@@]2(C)C1CC[C@@H]2C(=O)N1CCOCC1",
+      "median_pchembl": 8.15,
+      "n_activities": 3,
+      "pref_name": null
+    }
+  ],
+  "inactives": [
+    {
+      "chembl_molecule_id": "CHEMBL24955",
+      "smiles": "CN1C(=O)CC[C@@H]2c3ccc(Cl)cc3CC[C@H]21",
+      "median_pchembl": 5.38,
+      "n_activities": 4,
+      "pref_name": "BEXLOSTERIDE"
+    },
+    {
+      "chembl_molecule_id": "CHEMBL25578",
+      "smiles": "O=C(O)c1ccc2c(c1)CCc1cc(Br)ccc1-2",
+      "median_pchembl": 5.0,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL116621",
+      "smiles": "COc1cc(C(=O)O)ccc1C=C1CCN(C(=O)C(c2ccccc2)c2ccccc2)CC1",
+      "median_pchembl": 5.46,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL118389",
+      "smiles": "CCOC(=O)c1ccc2c(c1)CCC1=C(C)C(=O)CCN12",
+      "median_pchembl": 5.32,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL118416",
+      "smiles": "CC1=C2CCc3cc(C(=O)OCc4ccccc4)ccc3N2CCC1=O",
+      "median_pchembl": 5.02,
+      "n_activities": 1,
+      "pref_name": null
+    },
+    {
+      "chembl_molecule_id": "CHEMBL138580",
+      "smiles": "CC12CCC(=O)CC1=CCC1C2CCC2(C)C(CC3CN3)CCC12",
+      "median_pchembl": 5.05,
+      "n_activities": 1,
+      "pref_name": null
+    }
+  ]
+}
