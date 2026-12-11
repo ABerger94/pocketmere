@@ -130,6 +130,35 @@ export interface TargetBundle {
   pockets: Pocket[];
 }
 
+export interface DockingPose {
+  id: number;
+  mode_rank: number;
+  affinity_kcal_mol: number;
+  rmsd_lb: number | null;
+  rmsd_ub: number | null;
+  pose_sdf_path: string | null;
+}
+
+export interface DockingRun {
+  id: number;
+  target_id: number;
+  structure_id: number;
+  pocket_id: number;
+  ligand_source: string;
+  ligand_ref: string;
+  engine_name: string;
+  engine_version: string;
+  engine_tier: string;
+  box_center: number[];
+  box_size: number[];
+  seed: number;
+  status: string;
+  status_detail: string | null;
+  review_state: string;
+  params: Record<string, unknown>;
+  poses: DockingPose[];
+}
+
 export interface Health {
   status: string;
   app_version: string;

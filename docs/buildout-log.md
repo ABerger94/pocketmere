@@ -230,3 +230,68 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
 - **Commits (local, unpushed):** `64910c7` M3-1, `ac42715` M3-2, `d474983`
   M3-3/M3-4 backend, `818ac7b` M3-4 frontend. **Not pushed** — held for Alek's
   explicit word. ASUS witness steps added to `asus-handoff.md` → M3.
+
+## 2026-12-10 — M4 (Docking) opened, docs-first
+
+- **M4 (Docking) plan + decision records written; no code yet** (awaiting Alek's
+  sign-off of the plan + 3 open questions).
+- **Pre-flight (verified live):** the `vina` PyPI binding has **no Windows and no
+  cp313 wheel in any version** — unusable on the ASUS and in the cloud. Engine
+  decision: **AutoDock Vina executable via subprocess** (Apache-2.0), pinned by
+  release + sha256. Prep: **Meeko 0.8.0** (pure-python, installs everywhere) +
+  RDKit; **no Open Babel** (GPL-2). Meeko is **LGPL-2.1** — recorded distribution
+  flag (fine for personal use).
+- **Honest benchmark note:** 5α-reductase 2 / finasteride (7BW1, `NDX`) is
+  **covalent**, unusable as an RMSD redocking benchmark — excluded on the record.
+  The redocking set is non-covalent drug-like complexes (Astex-Diverse-style),
+  anchored with a clean androgen-receptor co-crystal to keep the first-target
+  thread; frozen in the validation report before results (§8).
+- Docs: `docs/milestones/M4-plan.md`; `DR-0010` (engine/prep/interface/licenses);
+  `DR-0011` (data model v2→v3, reproducibility, redocking methodology +
+  failure taxonomy). New blockers **B-5** (obtain Vina binary + host allowlist,
+  resolves at M4 step 0) and **B-6** (Meeko LGPL, informational); assumptions
+  **A-8**/**A-9**.
+
+## 2026-12-10 — M4-0 pre-flight done (B-5 resolved)
+
+- **Vina engine obtained + pinned.** No host allowlist needed — GitHub release
+  assets pass the general proxy. Fetched and hashed both platform binaries of
+  **AutoDock Vina 1.2.5**; ran the Linux one in the cloud (`vina --version` →
+  *AutoDock Vina v1.2.5*). Windows `.exe` hash-verified (PE32+); its execution is
+  the ASUS witness. Pins recorded in `backend/pocketmere/docking/engine_manifest.json`
+  (linux `fa0126a2…`, win `b5a23b22…`). **B-5 resolved.**
+- **Meeko 0.8.0** installs clean (pure-python wheel), does **not** disturb
+  `rdkit==2026.9.2`, and exposes the prep APIs we need (MoleculePreparation,
+  PDBQTWriterLegacy, PDBQTMolecule, RDKitMolCreate, `mk_prepare_receptor`).
+  `docking` extra added; `backend/requirements-docking.lock.txt` frozen.
+- **Confirmed Q1–Q3 defaults** (Alek: "Proceed"): Astex-style non-covalent
+  benchmark anchored on a clean AR co-crystal; exhaustiveness 8 + 5-min/ligand
+  cap + cancel; Vina-only backend behind the `DockingEngine` interface (DiffDock
+  deferred).
+- **Test-isolation fix (found via M4-0):** the API `client` fixture isolated the
+  DB but not `POCKETMERE_HOME`, so `test_target_api` read the developer's real
+  `~/.pocketmere` cache and only passed when it was empty. Fixture now isolates
+  the home too; `65 passed` hermetically.
+
+## 2026-12-10 — M4 (Docking) code complete; cloud-proven, ASUS-pending
+
+- **M4-1..M4-4 implemented.** AutoDock Vina 1.2.5 (executable, subprocess) behind
+  a `DockingEngine` interface; Meeko+RDKit prep; schema v3 docking_runs/poses
+  (failures first-class); docking API + a **Docking** UI panel with a Mol* pose
+  overlay.
+- **Exit gate proven (cloud)** — redocking benchmark (`M4-validation-report.md`,
+  frozen set `datasets/docking/redock_benchmark.json`): 7 drug-like attempts,
+  7/7 docked, **6/7 ≤2 Å (85.7%)**, median 0.51 Å; AR anchors 0.068/0.427 Å;
+  one honest miss 1HVY 2.80 Å; 3PTB (fragment) + 7BW1 (covalent finasteride)
+  excluded on the record. Product path also proven end-to-end: import AR
+  (CHEMBL1871/2AM9) → auto pocket → dock testosterone → top pose −10.9 kcal/mol,
+  persisted with engine/box/seed/hashes.
+- **Honest env finding carried through:** the `vina` pip binding has no Windows/
+  cp313 wheel, so the engine is the official executable (pinned by sha256 in
+  `engine_manifest.json`); a missing binary returns a clear 503, never a fake
+  pose. Meeko LGPL-2.1 recorded (B-6).
+- **Tests:** backend **84 passed, 3 skipped** (opt-in live/binary). Frontend
+  `tsc` + `vite build` green.
+- **Commits (local, unpushed):** `7f4b61c` M4-0, `01980b8` M4-1, `0db28ca` M4-2,
+  `3c836eb` M4-3, + M4-4. **Not pushed** — held for Alek's explicit word. ASUS
+  witness steps in `asus-handoff.md` → M4.

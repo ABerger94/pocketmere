@@ -109,3 +109,8 @@ def rcsb_structure_url(pdb_id: str, fmt: str = "cif") -> str:
 
 def rcsb_entry_url(pdb_id: str) -> str:
     return f"{RCSB_DATA}/{pdb_id.upper()}"
+
+
+def rcsb_chemcomp_url(code: str) -> str:
+    """Chemical-component (ligand) record — carries the canonical SMILES."""
+    return f"https://data.rcsb.org/rest/v1/core/chemcomp/{code.upper()}"

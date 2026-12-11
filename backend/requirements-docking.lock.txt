@@ -1,0 +1,12 @@
+# Pocketmere M4 docking lock (docking extra) — verified in the Linux cloud venv
+# (Python 3.13.18), 2026-12-10. See docs/decisions/0010.
+#
+# meeko: pure-python (py3-none-any wheel); installs on Windows cp313 identically
+#   and did NOT change the base rdkit==2026.9.2 pin on install. License LGPL-2.1
+#   (recorded distribution flag, B-6 — fine for personal use). No Open Babel.
+# RDKit: reused from the base install (3D embed, protonation, RMSD).
+#
+# The docking ENGINE is NOT pip-installable: AutoDock Vina 1.2.5 executable,
+# pinned by release + sha256 in backend/pocketmere/docking/engine_manifest.json
+# (Apache-2.0). The `vina` PyPI binding has no Windows and no cp313 wheel.
+meeko==0.8.0

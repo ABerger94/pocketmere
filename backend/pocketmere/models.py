@@ -32,6 +32,16 @@ class PocketRequest(BaseModel):
     derived_from: Optional[str] = None
 
 
+class DockRequest(BaseModel):
+    pocket_id: int
+    ligand_source: Literal["smiles", "library", "cocrystal"]
+    ligand_ref: str  # SMILES | molecule id | PDB ligand code
+    exhaustiveness: int = Field(8, ge=1, le=32)
+    num_modes: int = Field(9, ge=1, le=20)
+    seed: int = 42
+    timeout_s: int = Field(300, ge=0, le=1800)
+
+
 class DescriptorItem(BaseModel):
     endpoint: str
     value: float

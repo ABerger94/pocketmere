@@ -1,0 +1,24 @@
+{
+  "engine": "autodock-vina",
+  "version": "1.2.5",
+  "license": "Apache-2.0",
+  "source_release": "https://github.com/ccsb-scripps/AutoDock-Vina/releases/tag/v1.2.5",
+  "verified_date": "2026-12-10",
+  "note": "Not a pip dependency: the `vina` PyPI binding has no Windows and no cp313 wheel in any version (DR-0010). The official executable is fetched once per machine and verified against the sha256 below before use; never silently re-downloaded.",
+  "binaries": {
+    "linux_x86_64": {
+      "asset": "vina_1.2.5_linux_x86_64",
+      "url": "https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v1.2.5/vina_1.2.5_linux_x86_64",
+      "sha256": "fa0126a28a9ea9162d1b161dfa92bc76e632416db28ca246278ea4b2dc6860cb",
+      "execution_verified": true,
+      "verified_where": "cloud container (Python 3.13.18); `vina --version` -> AutoDock Vina v1.2.5"
+    },
+    "win_amd64": {
+      "asset": "vina_1.2.5_win.exe",
+      "url": "https://github.com/ccsb-scripps/AutoDock-Vina/releases/download/v1.2.5/vina_1.2.5_win.exe",
+      "sha256": "b5a23b226ee5dc1b028df04082d13a7b0e5b9b12b988bbcf9498cb351e20b38f",
+      "execution_verified": false,
+      "verified_where": "sha256 verified in cloud (PE32+ x86-64); execution is the ASUS witness (Alek)"
+    }
+  }
+}

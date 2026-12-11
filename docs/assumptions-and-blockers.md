@@ -83,9 +83,43 @@ numbers."* Append-only; each item keeps its id for cross-reference.
   2026.9.2` (`py313 win_amd64` wheel) both install on Windows cp313 with no
   compiler. Chemprop is viable on the ASUS.
 
+### A-8 — Docking receptor/ligand prep defaults (M4)  ⚠ CORRECTED (M4-2)
+- Meeko defaults for PDBQT prep; ligand 3D via RDKit ETKDG. **Protonation:** the
+  ligand carries its given formal-charge state with explicit Hs added (RDKit
+  `AddHs`) — **not** pKa-based protonation at a target pH (an earlier draft of
+  this assumption said "pH 7.4"; that was aspirational and is corrected here to
+  what the code does). Receptor prep drops incomplete-side-chain residues
+  (`--allow_bad_res`) and picks a single altloc; dropped residues are recorded
+  in the run (`receptor_notes`). The redocking benchmark measures whether these
+  defaults actually reproduce known poses, so the assumption is tested, not
+  trusted. See DR-0010/DR-0011 and `M4-validation-report.md`.
+
+### A-9 — Docking engine = Vina **executable**, not the pip binding (M4)
+- Forced, not chosen: the `vina` PyPI package has **no Windows and no cp313
+  wheel in any version** (verified 2026-12-10). The Vina standalone executable
+  is invoked as a subprocess instead (Apache-2.0), pinned by release + sha256.
+  See DR-0010 and B-5.
+
 ## Open blockers
 
-- _(none)_
+### B-5 — AutoDock Vina binary must be obtained (not pip)  ✅ RESOLVED (M4-0)
+- The `vina` Python binding cannot install on the ASUS (Windows) or the cloud
+  (cp313) — no matching wheel exists (DR-0010, verified). The docking engine is
+  the **official Vina 1.2.5 executable** run as a subprocess. **M4-0
+  (2026-12-10):** the GitHub release host needed **no allowlist** — assets pass
+  through the general HTTPS proxy. Fetched + hashed both platform binaries and
+  ran the Linux one:
+  - `vina_1.2.5_linux_x86_64` sha256 `fa0126a2…60cb` — `vina --version` →
+    *AutoDock Vina v1.2.5* in the cloud.
+  - `vina_1.2.5_win.exe` sha256 `b5a23b22…b38f` — PE32+ x86-64, hash verified in
+    the cloud; **execution is the ASUS witness** (Alek).
+  Pins recorded in `backend/pocketmere/docking/engine_manifest.json`.
+
+### B-6 — Meeko is LGPL-2.1 (distribution flag, not a blocker for personal use)  ⏳ OPEN (informational)
+- Meeko (prep) is **LGPL-2.1** (verified). Fine under the design doc's
+  personal-use-only default (no distribution). Any **public release** reopens §7:
+  keep Meeko as a separate process or replace it — **Alek's decision at
+  distribution time**, recorded now so it is not a surprise. See DR-0010.
 
 ## Resolved
 

@@ -173,3 +173,50 @@ If the target imports, renders, and then **reloads with the network off**,
 > rather than writing a partial cache. Expected cache footprint for this target
 > is a few hundred KB (one mmCIF + a JSON record).
 
+
+---
+
+## M4 — Docking (witness)
+
+Closes M4 exit criterion 5 (install + a real dock on the i7-4700HQ). The cloud
+already proved criteria 1–4 (`docs/milestones/M4-exit-report.md` +
+`M4-validation-report.md`).
+
+### One-time: get the Vina engine (not pip — it has no Windows wheel)
+
+Download the pinned Windows executable and drop it in the engines folder:
+
+1. From `https://github.com/ccsb-scripps/AutoDock-Vina/releases/tag/v1.2.5`,
+   download **`vina_1.2.5_win.exe`**.
+2. Save it as `E:\pocketmere\data\engines\vina_1.2.5_win.exe`
+   (create the folder if needed). Pocketmere verifies its sha256
+   (`b5a23b22…b38f`) before running it and refuses a mismatch.
+   - Alternatively set `POCKETMERE_VINA` to the full path of the exe.
+
+### Install + run
+
+```
+E:
+cd E:\pocketmere
+.venv\Scripts\activate
+git pull                              # once Alek says push
+pip install -e ".[targets,docking]"   # gemmi + meeko (both have cp313 win wheels / pure-python)
+pocketmere serve
+```
+
+In the UI, open the **Targets** tab, import a target (the default CHEMBL1856 /
+7BW1 works, or import the androgen receptor `CHEMBL1871` / `2AM9`), then scroll
+to **Docking (AutoDock Vina)** in the target detail:
+
+1. Paste a ligand **SMILES** (e.g. testosterone
+   `C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2O)CCC4=CC(=O)CC[C@]34C`).
+2. Click **Dock into this pocket**. On the 2013 CPU expect **tens of seconds to
+   a few minutes** (there is a 5-minute cap). It docks into the pocket box.
+3. You should get a run marked **ok** with a **pose table** (Vina kcal/mol per
+   mode) and a **Mol\*** view of the top pose overlaid on the receptor. Scores
+   are docking scores, not measured binding (the panel says so).
+
+If a dock returns **ok** with poses and the Mol\* overlay renders, **M4
+criterion 5 is closed** and the M4 exit gate is met on the ASUS. If the engine
+isn't installed the app says so plainly (503) rather than inventing a result —
+that's expected until step "get the Vina engine" is done.
