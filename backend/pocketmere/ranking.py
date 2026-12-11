@@ -6,6 +6,12 @@ is reported individually; there is no composite score. Ordering is support
 class first, then uncertainty-adjusted affinity, so a poorly supported
 large effect does not outrank a smaller robust result (and when a better
 raw score is demoted, the row carries a written explanation).
+
+Support class is BINDING evidence only (DR-0014): measured activity,
+replicated docking, single adequate run, thin run. ADMET predictions
+describe properties, not binding, so they never raise support class;
+they are reported separately as property_coverage and are not an
+ordering input.
 """
 
 from __future__ import annotations
@@ -25,15 +31,39 @@ ADMET_FLAG_THRESHOLD = 0.5
 LIPINSKI_FLAG_VIOLATIONS = 2
 POSE_SPREAD_CAP = 3.0
 
+# ADMET endpoints tracked for property coverage (ml/base.py ENDPOINTS).
+ADMET_ENDPOINTS = ("solubility", "caco2", "herg", "ames")
+
 METHOD_NOTE = (
-    "Ordering: support class first (measured > robust > moderate > thin), then "
-    "uncertainty-adjusted affinity (best Vina affinity + reported uncertainty). "
-    "Reported uncertainty = max(pose spread / 2, replicate spread) in kcal/mol; "
-    "it is a stated heuristic for score stability, not a calibrated error bar. "
+    "Ordering: binding-support class first (measured > robust > moderate > "
+    "thin), then uncertainty-adjusted affinity (best Vina affinity + reported "
+    "uncertainty). Support class depends only on binding evidence: measured "
+    "activity, replicated docking (>= 2 successful runs), a single adequate "
+    "run, or a thin run. ADMET predictions describe properties, not binding, "
+    "so they never raise support class and are not an ordering input; they "
+    "are reported separately as property coverage (complete/partial/missing "
+    "across solubility, Caco-2, hERG, Ames). Reported uncertainty = "
+    "max(pose spread / 2, replicate spread) in kcal/mol; it is a stated "
+    "heuristic for score stability, not a calibrated error bar. "
     "Adverse-flag thresholds are triage heuristics: predicted hERG or Ames "
     "probability >= 0.5, Lipinski violations >= 2, Veber fail. Missing ADMET "
     "is reported as missing evidence. No composite score is computed."
 )
+
+
+def _property_coverage(admet: list[dict[str, Any]]) -> dict[str, Any]:
+    present = sorted({p["endpoint"] for p in admet} & set(ADMET_ENDPOINTS))
+    missing = [e for e in ADMET_ENDPOINTS if e not in present]
+    status = (
+        "complete" if not missing else "partial" if present else "missing"
+    )
+    return {
+        "status": status,
+        "endpoints_present": present,
+        "endpoints_missing": missing,
+        "n_present": len(present),
+        "n_total": len(ADMET_ENDPOINTS),
+    }
 
 
 def _candidate_key(run: dict[str, Any]) -> str:
@@ -158,6 +188,7 @@ def rank_candidates(conn: sqlite3.Connection, target_id: int) -> dict[str, Any]:
                  "uncertainty_kind": p["uncertainty_kind"]} for p in admet
             ],
             "admet_status": "computed" if admet else "not computed (missing evidence)",
+            "property_coverage": _property_coverage(admet),
             "descriptors": molecule["descriptors"] if molecule else [],
             "flags": _flags(molecule, admet),
             "measured_activity": (
@@ -196,9 +227,10 @@ def rank_candidates(conn: sqlite3.Connection, target_id: int) -> dict[str, Any]:
         )
         uncertainty = max(pose_spread / 2, replicate_spread or 0.0)
 
+        # Binding evidence only (DR-0014): ADMET must not raise support.
         if measured:
             support = "measured"
-        elif len(ok_runs) >= 2 or admet:
+        elif len(ok_runs) >= 2:
             support = "robust"
         elif (best_run.get("exhaustiveness") or 0) < 8 or len(affinities) < 2:
             support = "thin"
@@ -302,14 +334,14 @@ def render_report(conn: sqlite3.Connection, target_id: int) -> str:
         "",
         "## Ranked candidates",
         "",
-        "| Rank | Candidate | Support | Best affinity (kcal/mol) | Uncertainty "
-        "(kcal/mol) | Adjusted (kcal/mol) | Flags |",
-        "|---|---|---|---|---|---|---|",
+        "| Rank | Candidate | Binding support | Property coverage | Best affinity "
+        "(kcal/mol) | Uncertainty (kcal/mol) | Adjusted (kcal/mol) | Flags |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     ranked = [c for c in data["candidates"] if c["support_class"] != "unranked"]
     unranked = [c for c in data["candidates"] if c["support_class"] == "unranked"]
     if not ranked:
-        lines.append("| — | No successfully docked candidates yet | — | — | — | — | — |")
+        lines.append("| — | No successfully docked candidates yet | — | — | — | — | — | — |")
     for c in ranked:
         flags = "; ".join(f["detail"] for f in c["flags"]) or "none recorded"
         label = c["label"]
@@ -318,6 +350,8 @@ def render_report(conn: sqlite3.Connection, target_id: int) -> str:
             label += f" [model output: {g['generator_name']}, run {g['run_id']}]"
         lines.append(
             f"| {c['rank']} | {label} | {c['support_class']} | "
+            f"{c['property_coverage']['status']} "
+            f"({c['property_coverage']['n_present']}/{c['property_coverage']['n_total']}) | "
             f"{c['best_affinity_kcal_mol']:.3f} ({c['engine']}, run {c['best_run_id']}) | "
             f"{c['uncertainty_kcal_mol']:.3f} | {c['adjusted_affinity_kcal_mol']:.3f} | {flags} |"
         )
@@ -348,7 +382,14 @@ def render_report(conn: sqlite3.Connection, target_id: int) -> str:
                 f"- Measured activity: {m['activity_type']} {m['activity_value']} "
                 f"{m['activity_unit']} ({m['chembl_molecule_id']}, assay {m['assay_chembl_id']})"
             )
-        lines.append(f"- ADMET: {c['admet_status']}")
+        cov = c["property_coverage"]
+        lines.append(
+            f"- ADMET: {c['admet_status']}; property coverage: {cov['status']} "
+            f"({cov['n_present']}/{cov['n_total']} endpoints"
+            + (f"; missing: {', '.join(cov['endpoints_missing'])}"
+               if cov["endpoints_missing"] else "")
+            + "). Property coverage does not affect binding support or ordering."
+        )
         for p in c["admet"]:
             unc = f" ± {p['uncertainty']}" if p["uncertainty"] is not None else ""
             lines.append(

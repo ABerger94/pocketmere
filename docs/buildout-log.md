@@ -352,3 +352,15 @@ validation report (frozen splits); ASUS CPU timing is Alek's witness._
   green.
 - **Not pushed** — held for Alek's explicit word (stacked on PR #5).
   ASUS witness steps in `asus-handoff.md` → M6.
+
+## 2026-12-11 (later) — M5+M6 merged, witnessed; ranking flaw fix
+
+- PR #5 + PR #6 merged to `main` (`8cca6f5`) at Alek's direction;
+  installed on ASUS; Alek witnessed M5+M6 ("It worked") — M1–M6 closed
+  on hardware.
+- External ChatGPT review (shared by Alek) found: support class could
+  be raised by ADMET presence; README/design/exit docs stale. Both
+  verified in code. Fix on `milk/ranking-evidence-fix`: DR-0014
+  (binding support vs property coverage), regression tests, docs
+  refresh, cross-platform REINVENT4 fake-executable test. Local only,
+  awaiting Alek's push/merge word.
