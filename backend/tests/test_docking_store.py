@@ -33,8 +33,8 @@ def test_schema_v3_tables_present(tmp_db):
         for r in tmp_db.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
     }
     assert {"docking_runs", "docking_poses"} <= names
-    assert tmp_db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()["value"] == "3"
-    assert store.SCHEMA_VERSION == 3
+    assert tmp_db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()["value"] == "4"  # M6 bumped v3 -> v4
+    assert store.SCHEMA_VERSION == 4
 
 
 def test_create_run_with_poses_roundtrip(tmp_db):
@@ -110,5 +110,5 @@ def test_init_db_upgrades_v2_database_in_place(tmp_path):
     }
     assert {"docking_runs", "docking_poses"} <= names
     assert conn.execute("SELECT COUNT(*) c FROM targets").fetchone()["c"] == 1  # old row survives
-    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()["value"] == "3"
+    assert conn.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()["value"] == "4"
     conn.close()

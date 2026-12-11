@@ -42,6 +42,15 @@ class DockRequest(BaseModel):
     timeout_s: int = Field(300, ge=0, le=1800)
 
 
+class GenerationRequest(BaseModel):
+    generator: Literal["analog-enumerator", "reinvent4"] = "analog-enumerator"
+    seed_smiles: Optional[str] = Field(None, max_length=2000)
+    seed_molecule_id: Optional[int] = None
+    count: int = Field(24, ge=1, le=100)
+    seed: int = 42
+    time_budget_s: float = Field(30.0, gt=0, le=120.0)
+
+
 class DescriptorItem(BaseModel):
     endpoint: str
     value: float
@@ -67,6 +76,9 @@ class MoleculeOut(BaseModel):
     descriptors: list[DescriptorItem]
     flags: dict[str, Any]
     created: bool = True  # False when the import deduped onto an existing row
+    # M6 model-output label (DR-0013): permanent, survives dedupe.
+    is_model_output: bool = False
+    generation: Optional[dict[str, Any]] = None
 
 
 class HealthOut(BaseModel):

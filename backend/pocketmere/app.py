@@ -16,6 +16,7 @@ from . import chem, config, store
 from .disclaimers import NON_CLAIMS
 from .models import (
     DockRequest,
+    GenerationRequest,
     HealthOut,
     ImportRequest,
     MoleculeOut,
@@ -263,8 +264,9 @@ def dock_ligand(target_id: int, req: DockRequest) -> dict:
 @app.get("/api/targets/{target_id}/docking")
 def list_docking_runs(target_id: int) -> dict:
     runs = store.docking_runs_for_target(_conn(), target_id)
+    poses = store.poses_for_runs(_conn(), [r["id"] for r in runs])  # one query (M6)
     for r in runs:
-        r["poses"] = store.poses_for_run(_conn(), r["id"])
+        r["poses"] = poses.get(r["id"], [])
     return {"runs": runs}
 
 
@@ -314,6 +316,55 @@ def target_report(target_id: int) -> Response:
         media_type="text/markdown; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="pocketmere-target-{target_id}-report.md"'},
     )
+
+
+# --------------------------------------------------------------------------- #
+# Generation (M6, DR-0013)
+# --------------------------------------------------------------------------- #
+
+@app.get("/api/generation/generators")
+def generation_generators() -> dict:
+    from .generation.service import generators_info
+    return generators_info()
+
+
+@app.post("/api/generation/runs")
+def create_generation_run(req: GenerationRequest) -> dict:
+    """Generate candidates from a seed molecule.
+
+    Tier L analog enumeration runs locally; Tier P REINVENT4 returns 503
+    when not installed/configured — plainly, never faked. Every candidate
+    is stored as a library molecule permanently labelled model output.
+    """
+    from .generation.base import GeneratorUnavailable, InvalidSeed
+    from .generation.service import run_generation
+
+    try:
+        return run_generation(
+            _conn(), generator_name=req.generator,
+            seed_smiles=req.seed_smiles, seed_molecule_id=req.seed_molecule_id,
+            count=req.count, seed=req.seed, time_budget_s=req.time_budget_s,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except InvalidSeed as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except GeneratorUnavailable as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@app.get("/api/generation/runs")
+def list_generation_runs() -> dict:
+    return {"runs": store.list_generation_runs(_conn())}
+
+
+@app.get("/api/generation/runs/{run_id}")
+def get_generation_run(run_id: int) -> dict:
+    from .generation.service import load_generation_run
+    try:
+        return load_generation_run(_conn(), run_id)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Generation run not found.")
 
 
 # --------------------------------------------------------------------------- #

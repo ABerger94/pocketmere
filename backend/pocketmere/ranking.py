@@ -103,10 +103,11 @@ def rank_candidates(conn: sqlite3.Connection, target_id: int) -> dict[str, Any]:
         m["canonical_smiles"]: m for m in store.list_molecules(conn, limit=1000)
     }
 
+    poses_by_run = store.poses_for_runs(conn, [r["id"] for r in runs])  # one query (M6)
     groups: dict[str, list[dict[str, Any]]] = {}
     for run in runs:
         run = dict(run)
-        run["poses"] = store.poses_for_run(conn, run["id"])
+        run["poses"] = poses_by_run.get(run["id"], [])
         groups.setdefault(_candidate_key(run), []).append(run)
 
     candidates: list[dict[str, Any]] = []
@@ -131,6 +132,12 @@ def rank_candidates(conn: sqlite3.Connection, target_id: int) -> dict[str, Any]:
                 label = molecule["name"] or smiles
         measured = measured_by_smiles.get(smiles) if smiles else None
         admet = _latest_admet(conn, molecule["id"]) if molecule else []
+        # M6 model-output label (DR-0013): candidate row is the label of
+        # record; it survives molecule dedupe and rides into ranking/report.
+        generation = (
+            store.generation_origin_for_molecule(conn, molecule["id"])
+            if molecule else None
+        )
 
         base: dict[str, Any] = {
             "candidate_key": key,
@@ -163,6 +170,8 @@ def rank_candidates(conn: sqlite3.Connection, target_id: int) -> dict[str, Any]:
             ),
             "review_state": "unreviewed",
             "explanation": None,
+            "is_model_output": generation is not None,
+            "generation": generation,
         }
 
         if not ok_runs:
@@ -287,6 +296,10 @@ def render_report(conn: sqlite3.Connection, target_id: int) -> str:
         "model estimates with stated uncertainty. Measured activity, where "
         "shown, is recorded bioactivity from the target library import.",
         "",
+        "Candidates marked model output were proposed by the named generator "
+        "(run id stated); the label is permanent and no measured activity is "
+        "implied by generation, docking, or ranking.",
+        "",
         "## Ranked candidates",
         "",
         "| Rank | Candidate | Support | Best affinity (kcal/mol) | Uncertainty "
@@ -299,14 +312,27 @@ def render_report(conn: sqlite3.Connection, target_id: int) -> str:
         lines.append("| — | No successfully docked candidates yet | — | — | — | — | — |")
     for c in ranked:
         flags = "; ".join(f["detail"] for f in c["flags"]) or "none recorded"
+        label = c["label"]
+        if c.get("is_model_output") and c.get("generation"):
+            g = c["generation"]
+            label += f" [model output: {g['generator_name']}, run {g['run_id']}]"
         lines.append(
-            f"| {c['rank']} | {c['label']} | {c['support_class']} | "
+            f"| {c['rank']} | {label} | {c['support_class']} | "
             f"{c['best_affinity_kcal_mol']:.3f} ({c['engine']}, run {c['best_run_id']}) | "
             f"{c['uncertainty_kcal_mol']:.3f} | {c['adjusted_affinity_kcal_mol']:.3f} | {flags} |"
         )
     lines += ["", "## Candidate detail", ""]
     for c in ranked:
         lines.append(f"### {c['rank']}. {c['label']} ({c['support_class']})")
+        if c.get("is_model_output") and c.get("generation"):
+            g = c["generation"]
+            lines.append(
+                f"- Origin: model output from {g['generator_name']} "
+                f"{g['generator_version']} (tier {g['generator_tier']}, "
+                f"generation run {g['run_id']}, seed {g['seed']}); "
+                f"transformation: {g['transformation']}; "
+                f"parent SMILES: `{g['parent_smiles']}`"
+            )
         if c["smiles"]:
             lines.append(f"- SMILES: `{c['smiles']}`")
         lines.append(
@@ -342,7 +368,11 @@ def render_report(conn: sqlite3.Connection, target_id: int) -> str:
                 + (f" ({f['status_detail']})" if f["status_detail"] else "")
                 for f in c["failed_runs"]
             ) or "no runs"
-            lines.append(f"- {c['label']}: {reasons}. No score is reported.")
+            origin = ""
+            if c.get("is_model_output") and c.get("generation"):
+                g = c["generation"]
+                origin = f" [model output: {g['generator_name']}, run {g['run_id']}]"
+            lines.append(f"- {c['label']}{origin}: {reasons}. No score is reported.")
         lines.append("")
     lines += ["## Non-claims", "", NON_CLAIMS, ""]
     return "\n".join(lines)

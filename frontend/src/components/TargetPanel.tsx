@@ -4,6 +4,7 @@ import type { Target, TargetBundle } from "../types";
 import MolstarStructureViewer from "./MolstarStructureViewer";
 import DockingPanel from "./DockingPanel";
 import RankingPanel from "./RankingPanel";
+import GenerationPanel from "./GenerationPanel";
 
 function ReviewBadge({ state }: { state: string }) {
   const cls =
@@ -71,6 +72,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
 }
 
 function Detail({ bundle }: { bundle: TargetBundle }) {
+  const [rankingKey, setRankingKey] = useState(0);
   const t = bundle.target;
   const struct = bundle.structures[0];
   const pocket = bundle.pockets[0];
@@ -171,7 +173,12 @@ function Detail({ bundle }: { bundle: TargetBundle }) {
       </section>
 
       <DockingPanel targetId={t.id} pocket={pocket} structure={struct} />
-      <RankingPanel targetId={t.id} />
+      <GenerationPanel
+        targetId={t.id}
+        pocket={pocket}
+        onDocked={() => setRankingKey((k) => k + 1)}
+      />
+      <RankingPanel key={rankingKey} targetId={t.id} />
     </div>
   );
 }

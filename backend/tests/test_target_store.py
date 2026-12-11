@@ -6,10 +6,10 @@ from pocketmere import store
 
 
 def test_schema_version_current(tmp_db):
-    # M3 introduced v2; M4 bumped to v3. Assert against the module constant so
+    # M3 introduced v2; M4 bumped to v3; M6 bumped to v4. Assert against the module constant so
     # this stays correct as the schema grows.
     row = tmp_db.execute("SELECT value FROM meta WHERE key='schema_version'").fetchone()
-    assert row["value"] == str(store.SCHEMA_VERSION) == "3"
+    assert row["value"] == str(store.SCHEMA_VERSION) == "4"
 
 
 def test_upsert_target_dedupes_on_chembl_id(tmp_db):

@@ -1,0 +1,733 @@
+{
+  "demo": "M6 generate -> ADMET -> dock -> ranking (DR-0013)",
+  "generation": {
+    "run_id": 1,
+    "status": "ok",
+    "generator": "analog-enumerator 1.0.0",
+    "tier": "L",
+    "pool_size": 27,
+    "produced": 12,
+    "rejected": {
+      "duplicate_or_seed": 10,
+      "radical": 2,
+      "sanitization": 2
+    },
+    "elapsed_s": 0.05,
+    "wall_s": 7.562,
+    "candidates": [
+      {
+        "rank": 1,
+        "molecule_id": 2,
+        "smiles": "CC(C)(Cl)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C22H33ClN2O2",
+        "transformation": "methyl->chlorine at atom 0",
+        "similarity_to_seed": 0.8545,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 2,
+        "molecule_id": 3,
+        "smiles": "CC(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C22H34N2O2",
+        "transformation": "methyl deletion at atom 0",
+        "similarity_to_seed": 0.7544,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 3,
+        "molecule_id": 4,
+        "smiles": "CC(C)(C)OC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C23H35NO3",
+        "transformation": "amide NH->O (ester) at atom 4",
+        "similarity_to_seed": 0.7241,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 4,
+        "molecule_id": 5,
+        "smiles": "CC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CO[C@]12C",
+        "formula": "C22H34N2O3",
+        "transformation": "ring CH2->O at atom 24",
+        "similarity_to_seed": 0.7,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 5,
+        "molecule_id": 6,
+        "smiles": "CC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12F",
+        "formula": "C22H33FN2O2",
+        "transformation": "methyl->fluorine at atom 26",
+        "similarity_to_seed": 0.7895,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 6,
+        "molecule_id": 7,
+        "smiles": "CC(C)(C)NC(=O)[C@H]1NC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C22H35N3O2",
+        "transformation": "ring CH2->NH at atom 8",
+        "similarity_to_seed": 0.7544,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 7,
+        "molecule_id": 8,
+        "smiles": "CC(C)(O)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C22H34N2O3",
+        "transformation": "methyl->hydroxyl at atom 0",
+        "similarity_to_seed": 0.8704,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 8,
+        "molecule_id": 9,
+        "smiles": "CCC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C24H38N2O2",
+        "transformation": "methyl->ethyl (homologation) at atom 0",
+        "similarity_to_seed": 0.8246,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 9,
+        "molecule_id": 10,
+        "smiles": "CC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(Cl)[C@H]3CC[C@]12C",
+        "formula": "C22H33ClN2O2",
+        "transformation": "methyl->chlorine at atom 21",
+        "similarity_to_seed": 0.7895,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 10,
+        "molecule_id": 11,
+        "smiles": "CC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4OC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C23H35NO3",
+        "transformation": "amide NH->O (ester) at atom 15",
+        "similarity_to_seed": 0.6667,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 11,
+        "molecule_id": 12,
+        "smiles": "CC(C)(C)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3OC[C@]12C",
+        "formula": "C22H34N2O3",
+        "transformation": "ring CH2->O at atom 23",
+        "similarity_to_seed": 0.7167,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      },
+      {
+        "rank": 12,
+        "molecule_id": 13,
+        "smiles": "CC(C)(F)NC(=O)[C@H]1CC[C@H]2[C@@H]3CC[C@H]4NC(=O)C=C[C@]4(C)[C@H]3CC[C@]12C",
+        "formula": "C22H33FN2O2",
+        "transformation": "methyl->fluorine at atom 0",
+        "similarity_to_seed": 0.8545,
+        "is_novel_vs_library": true,
+        "is_model_output": true
+      }
+    ]
+  },
+  "admet": [
+    {
+      "molecule_id": 2,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.9828,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.6768,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.041,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6385,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.49,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4999,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.32,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4665,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 3,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.5815,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.3334,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0236,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6417,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.3925,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.487,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.255,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4359,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 4,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.8225,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.6739,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0906,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6744,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.46,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4984,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.35,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.477,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 5,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.0937,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.9994,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0956,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6513,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.4175,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4919,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.41,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4918,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 6,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.4834,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.8964,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0557,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6561,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.435,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4958,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.325,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4684,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 7,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.4724,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.9143,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0809,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6824,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.435,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4958,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.31,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4625,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 8,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.2506,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.8264,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0395,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6396,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.445,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.497,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.305,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4604,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 9,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.498,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.6982,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.1376,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6287,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.435,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4958,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.33,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4702,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 10,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.8879,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.6383,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0826,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6441,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.465,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4988,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.345,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4754,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 11,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.1868,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.6049,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -4.9374,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4716,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.455,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.498,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.3,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4583,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 12,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -3.9523,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.8671,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.0467,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.646,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.415,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4927,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.365,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4814,
+          "applicability": "near_domain"
+        }
+      ]
+    },
+    {
+      "molecule_id": 13,
+      "ready": true,
+      "predictions": [
+        {
+          "endpoint": "solubility",
+          "value": -4.4146,
+          "unit": "log(mol/L)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 1.8051,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "caco2",
+          "value": -5.056,
+          "unit": "log(10^-6 cm/s)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.6472,
+          "applicability": "near_domain"
+        },
+        {
+          "endpoint": "herg",
+          "value": 0.43,
+          "unit": "probability(blocker)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4951,
+          "applicability": "out_of_domain"
+        },
+        {
+          "endpoint": "ames",
+          "value": 0.31,
+          "unit": "probability(mutagenic)",
+          "model": "baseline-rf (RF/200, ECFP4) 1.0",
+          "uncertainty": 0.4625,
+          "applicability": "near_domain"
+        }
+      ]
+    }
+  ],
+  "docking": [
+    {
+      "molecule_id": 2,
+      "run_id": 1,
+      "status": "ok",
+      "status_detail": null,
+      "best_affinity_kcal_mol": -11.56,
+      "n_poses": 8,
+      "wall_s": 21.88
+    },
+    {
+      "molecule_id": 3,
+      "run_id": 2,
+      "status": "ok",
+      "status_detail": null,
+      "best_affinity_kcal_mol": -11.099,
+      "n_poses": 9,
+      "wall_s": 21.79
+    },
+    {
+      "molecule_id": 4,
+      "run_id": 3,
+      "status": "ok",
+      "status_detail": null,
+      "best_affinity_kcal_mol": -11.053,
+      "n_poses": 9,
+      "wall_s": 22.52
+    },
+    {
+      "molecule_id": 5,
+      "run_id": 4,
+      "status": "ok",
+      "status_detail": null,
+      "best_affinity_kcal_mol": -11.592,
+      "n_poses": 9,
+      "wall_s": 20.17
+    },
+    {
+      "molecule_id": 6,
+      "run_id": 5,
+      "status": "ok",
+      "status_detail": null,
+      "best_affinity_kcal_mol": -11.491,
+      "n_poses": 9,
+      "wall_s": 21.98
+    },
+    {
+      "molecule_id": 7,
+      "run_id": 6,
+      "status": "ok",
+      "status_detail": null,
+      "best_affinity_kcal_mol": -11.627,
+      "n_poses": 9,
+      "wall_s": 21.3
+    }
+  ],
+  "ranking": [
+    {
+      "rank": 1,
+      "label": "generated-1-5",
+      "support_class": "robust",
+      "best_affinity_kcal_mol": -11.491,
+      "uncertainty_kcal_mol": 0.7565,
+      "adjusted_affinity_kcal_mol": -10.7345,
+      "is_model_output": true,
+      "generation_run_id": 1,
+      "flags": [],
+      "explanation": null
+    },
+    {
+      "rank": 2,
+      "label": "generated-1-6",
+      "support_class": "robust",
+      "best_affinity_kcal_mol": -11.627,
+      "uncertainty_kcal_mol": 1.379,
+      "adjusted_affinity_kcal_mol": -10.248,
+      "is_model_output": true,
+      "generation_run_id": 1,
+      "flags": [],
+      "explanation": "Raw affinity -11.63 kcal/mol is better than 'generated-1-5' (-11.49) but ordered below it: uncertainty penalty 1.38 vs 0.76 kcal/mol."
+    },
+    {
+      "rank": 3,
+      "label": "generated-1-4",
+      "support_class": "robust",
+      "best_affinity_kcal_mol": -11.592,
+      "uncertainty_kcal_mol": 1.3595,
+      "adjusted_affinity_kcal_mol": -10.2325,
+      "is_model_output": true,
+      "generation_run_id": 1,
+      "flags": [],
+      "explanation": "Raw affinity -11.59 kcal/mol is better than 'generated-1-5' (-11.49) but ordered below it: uncertainty penalty 1.36 vs 0.76 kcal/mol."
+    },
+    {
+      "rank": 4,
+      "label": "generated-1-1",
+      "support_class": "robust",
+      "best_affinity_kcal_mol": -11.56,
+      "uncertainty_kcal_mol": 1.338,
+      "adjusted_affinity_kcal_mol": -10.222,
+      "is_model_output": true,
+      "generation_run_id": 1,
+      "flags": [],
+      "explanation": "Raw affinity -11.56 kcal/mol is better than 'generated-1-5' (-11.49) but ordered below it: uncertainty penalty 1.34 vs 0.76 kcal/mol."
+    },
+    {
+      "rank": 5,
+      "label": "generated-1-3",
+      "support_class": "robust",
+      "best_affinity_kcal_mol": -11.053,
+      "uncertainty_kcal_mol": 1.136,
+      "adjusted_affinity_kcal_mol": -9.917,
+      "is_model_output": true,
+      "generation_run_id": 1,
+      "flags": [],
+      "explanation": null
+    },
+    {
+      "rank": 6,
+      "label": "generated-1-2",
+      "support_class": "robust",
+      "best_affinity_kcal_mol": -11.099,
+      "uncertainty_kcal_mol": 1.4535,
+      "adjusted_affinity_kcal_mol": -9.6455,
+      "is_model_output": true,
+      "generation_run_id": 1,
+      "flags": [],
+      "explanation": "Raw affinity -11.10 kcal/mol is better than 'generated-1-3' (-11.05) but ordered below it: uncertainty penalty 1.45 vs 1.14 kcal/mol."
+    }
+  ],
+  "label_checks": {
+    "all_ranked_candidates_model_output": true,
+    "report_mentions_model_output": true,
+    "report_language_rule_clean": true
+  }
+}
